@@ -1,0 +1,179 @@
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React from 'react';
+import {
+  AppFooter,
+  ConfirmationModal,
+  ContainerHeader,
+  UserAccessModal,
+  UserModal,
+} from '~/components';
+import Table from '~/components/table/Table';
+import { USER_HEAD } from '~/constants/tableData';
+import { useUser } from '~/hook';
+import { COLORS, TYPOGRAPHY } from '~/constants';
+import { EditIcon, UserSheildIcon } from '~/assets/svgs';
+
+const Users = () => {
+  const {
+    setSearchUsers,
+    searchUsers,
+    filteredData,
+    toggleModal,
+    modals,
+    userDetail,
+    fieldErrors,
+    handleChange,
+    handleUser,
+    setUserDetail,
+    handlePermissions,
+    handleRemoveUser,
+  } = useUser();
+
+  return (
+    <ContainerHeader
+      title="Users"
+      nonScrollableContainerStyle={styles.nonScrollableContainerStyle}
+      footer={
+        <AppFooter
+          placeholder="Search users by name"
+          onChange={e => setSearchUsers(e)}
+          value={searchUsers}
+          isbutton
+          onPressButton={() => toggleModal('addUser', true)}
+          buttonText="User"
+        />
+      }>
+      <Table
+        headers={USER_HEAD}
+        contentContainerStyle={styles.contentContainerStyle}>
+        {filteredData!.length > 0 ? (
+          filteredData?.map((item, index) => (
+            <View style={styles.row} key={index}>
+              <Text style={[styles.cell, styles.firstCell]}>{item.name}</Text>
+              <Text style={[styles.cell, styles.secondCell]}>{item.phone}</Text>
+              <Text style={[styles.cell]}>{item.role}</Text>
+
+              <View style={styles.iconContainer}>
+                <TouchableOpacity
+                  onPress={() => {
+                    setUserDetail(item);
+                    toggleModal('editUser', true);
+                  }}>
+                  <EditIcon width={24} height={24} />
+                </TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() => {
+                    setUserDetail(item);
+                    toggleModal('userAccessModal', true);
+                  }}>
+                  <UserSheildIcon width={24} height={24} />
+                </TouchableOpacity>
+              </View>
+            </View>
+          ))
+        ) : (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyText}>No results found</Text>
+          </View>
+        )}
+      </Table>
+
+      <UserAccessModal
+        handlePermissions={handlePermissions}
+        userDetail={userDetail}
+        visible={modals?.userAccessModal}
+        onClose={() => {
+          toggleModal('userAccessModal', false);
+          setUserDetail({});
+        }}
+      />
+
+      <ConfirmationModal
+        isVisible={modals.confirmationModal}
+        onClose={() => {
+          toggleModal('confirmationModal', false);
+        }}
+        onPressYes={handleRemoveUser}
+        des={`Are you sure that you want to remove ${userDetail?.name}?`}
+        heading={`Remove ${userDetail?.name}`}
+      />
+
+      <UserModal
+        fieldErrors={fieldErrors}
+        handleChange={handleChange}
+        handleUser={handleUser}
+        userDetail={userDetail}
+        visible={modals?.addUser || modals?.editUser}
+        onClose={() => {
+          toggleModal('addUser', false);
+          toggleModal('editUser', false);
+          setUserDetail({});
+        }}
+        isAddUserModal={modals?.addUser}
+        handleOpenConfirmationModal={() =>
+          toggleModal('confirmationModal', true)
+        }
+      />
+    </ContainerHeader>
+  );
+};
+
+export default Users;
+
+const styles = StyleSheet.create({
+  contentContainerStyle: {
+    paddingBottom: 180,
+  },
+  nonScrollableContainerStyle: {
+    flexGrow: 1,
+    marginTop: 14,
+    paddingHorizontal: 0,
+  },
+  iconContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: 7,
+    paddingHorizontal: 20,
+    minHeight: 36,
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderColor: COLORS.grey200,
+    gap: 18,
+  },
+  cell: {
+    flex: 1,
+    ...TYPOGRAPHY.subheading1,
+    textAlign: 'left',
+    color: COLORS.black,
+    textAlignVertical: 'center',
+    includeFontPadding: false,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  firstCell: {
+    flex: 1.5,
+  },
+  secondCell: {
+    flex: 2,
+  },
+  textCenter: {
+    textAlign: 'center',
+  },
+  emptyState: {
+    padding: 20,
+    alignItems: 'center',
+    backgroundColor: COLORS.white,
+    borderTopWidth: 1,
+    borderColor: COLORS.grey200,
+  },
+  emptyText: {
+    ...TYPOGRAPHY.subheading1,
+    color: COLORS.black,
+  },
+});
