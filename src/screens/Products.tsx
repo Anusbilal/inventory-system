@@ -1,4 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import {
   AppFooter,
@@ -16,13 +22,16 @@ const Products = () => {
   const {
     setSearchProducts,
     searchProducts,
-    filteredData,
     toggleModal,
     modals,
     productDetail,
     fieldErrors,
     handleChange,
     handleProduct,
+    handlePageChange,
+    availableProducts,
+    setFieldErrors,
+    setProductDetail,
   } = useProduct();
 
   return (
@@ -39,31 +48,38 @@ const Products = () => {
           buttonText="Product"
         />
       }>
-      <Table
-        headers={PRODUCTS_HEAD}
-        contentContainerStyle={styles.contentContainerStyle}>
-        {filteredData!.length > 0 ? (
-          filteredData?.map((item, index) => (
+      <Table headers={PRODUCTS_HEAD}>
+        <FlatList
+          data={availableProducts?.products}
+          keyExtractor={item => item?._id!}
+          renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
-              <Text style={[styles.cell, styles.firstCell]}>{item.name}</Text>
-              <Text style={[styles.cell, styles.textCenter]}>{item.qty}</Text>
+              <Text style={[styles.cell, styles.firstCell]}>
+                {item.sku || 'N/A'}
+              </Text>
+              <Text style={[styles.cell, styles.textCenter]}>
+                {item.quantity || 0}
+              </Text>
 
               <TouchableOpacity
                 style={styles.cell}
                 onPress={() => {
                   toggleModal('editProduct', true);
-                  handleChange('productSku', item?.name);
-                  handleChange('status', 'Active');
+                  setProductDetail(item);
                 }}>
                 <EditIcon width={24} height={24} />
               </TouchableOpacity>
             </View>
-          ))
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No results found</Text>
-          </View>
-        )}
+          )}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>No products found</Text>
+            </View>
+          }
+          onScrollEndDrag={handlePageChange}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainerStyle}
+        />
       </Table>
 
       <ProductModal
@@ -76,8 +92,8 @@ const Products = () => {
         onClose={() => {
           toggleModal('addProduct', false);
           toggleModal('editProduct', false);
-          handleChange('status', '');
-          handleChange('productSku', '');
+          setProductDetail({ sku: '' });
+          setFieldErrors(null);
         }}
         title={modals?.addProduct ? 'Add Product' : 'Update Product'}
       />
@@ -87,7 +103,7 @@ const Products = () => {
         handleSelect={e => {
           handleChange('status', e);
         }}
-        selected={productDetail?.status as string}
+        selected={productDetail?.status!}
         visible={modals?.selectStatus}
         onClose={() => toggleModal('selectStatus', false)}
       />
@@ -99,7 +115,7 @@ export default Products;
 
 const styles = StyleSheet.create({
   contentContainerStyle: {
-    paddingBottom: 180,
+    paddingBottom: 200,
   },
   nonScrollableContainerStyle: {
     flexGrow: 1,

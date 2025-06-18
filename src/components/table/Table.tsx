@@ -1,13 +1,5 @@
 import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  StyleProp,
-  TextStyle,
-  ViewStyle,
-} from 'react-native';
+import { View, Text, StyleSheet, StyleProp, TextStyle } from 'react-native';
 import { COLORS, TYPOGRAPHY } from '~/constants';
 
 export type TableHeader = {
@@ -18,14 +10,9 @@ export type TableHeader = {
 type TableProps = {
   headers: TableHeader[];
   children: React.ReactNode;
-  contentContainerStyle?: StyleProp<ViewStyle>;
 };
 
-const Table = ({
-  headers,
-  children,
-  contentContainerStyle = { paddingBottom: 150 },
-}: TableProps) => {
+const Table = ({ headers, children }: TableProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.row}>
@@ -37,11 +24,8 @@ const Table = ({
       </View>
 
       {/* Table Rows */}
-      <ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={contentContainerStyle}>
-        {children}
-      </ScrollView>
+
+      {children}
     </View>
   );
 };

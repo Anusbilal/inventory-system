@@ -28,9 +28,9 @@ const ProductModal = ({
     <ModalContainer visible={visible} onClose={onClose} title={title}>
       <InputField
         placeholder="Product SKU"
-        value={productDetail.productSku}
-        onChange={e => handleChange('productSku', e)}
-        errorMessage={fieldErrors?.productSku}
+        value={productDetail.sku}
+        onChange={e => handleChange('sku', e)}
+        errorMessage={fieldErrors?.sku}
       />
 
       <InputField

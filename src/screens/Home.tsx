@@ -11,6 +11,8 @@ import { PlusIcon } from '~/assets/svgs';
 import { useHome } from '~/hook';
 import { HOME_DATA } from '~/constants/dummyData';
 import { TRootStackParamList } from '~/types/screen.types';
+import { TStore } from '~/types/store.types';
+import { TProduct } from '~/types/product.types';
 
 const Home = () => {
   const {
@@ -25,6 +27,12 @@ const Home = () => {
     searchStore,
     setSearchStore,
     navigation,
+    handleStorePageChange,
+    handleProductPageChange,
+    availableProducts,
+    availableStores,
+    setManageInventoryDetail,
+    setFieldErrors,
   } = useHome();
 
   return (
@@ -54,37 +62,64 @@ const Home = () => {
 
       <SelectModal
         visible={modals.selectProduct}
-        onClose={() => toggleModal('selectProduct', false)}
+        onClose={() => {
+          toggleModal('selectProduct', false);
+          setSearchProduct('');
+        }}
         title="Select Product"
-        handleSearchValue={e => setSearchStore(e)}
-        searchValue={searchStore}
-        handleSelect={item => handleChange('product', item)}
-        selected={manageInventoryDetail?.product}
+        handleSearchValue={e => setSearchProduct(e)}
+        searchValue={searchProduct}
+        handleSelect={item =>
+          setManageInventoryDetail(prev => ({
+            ...prev,
+            product_id: { _id: item?._id, sku: item?.name },
+          }))
+        }
+        selected={(manageInventoryDetail?.product_id as TProduct)?._id}
         searchPlaceholder="Search product by sku"
-        data={Array.from({ length: 10 }).map((_, index) => ({
-          id: index,
-          name: `Product ${index}`,
+        data={availableProducts?.map(item => ({
+          _id: item?._id,
+          name: item?.sku,
+          qty: String(item?.quantity),
         }))}
+        handlePageChange={handleProductPageChange}
       />
 
       <SelectModal
         visible={modals.selectStore}
-        onClose={() => toggleModal('selectStore', false)}
+        onClose={() => {
+          toggleModal('selectStore', false);
+          setSearchStore('');
+        }}
         title="Select Store"
-        handleSearchValue={e => setSearchProduct(e)}
-        searchValue={searchProduct}
-        handleSelect={item => handleChange('store', item)}
-        selected={manageInventoryDetail?.store}
+        handleSearchValue={e => setSearchStore(e)}
+        searchValue={searchStore}
+        handleSelect={item =>
+          setManageInventoryDetail(prev => ({
+            ...prev,
+            store: { _id: item?._id, name: item?.name },
+          }))
+        }
+        selected={(manageInventoryDetail?.store as TStore)?._id}
         searchPlaceholder="Search store by name"
-        data={Array.from({ length: 10 }).map((_, index) => ({
-          id: index,
-          name: `Store ${index}`,
+        data={availableStores?.map(item => ({
+          _id: item?._id,
+          name: item?.name,
         }))}
+        handlePageChange={handleStorePageChange}
       />
 
       <ManageInventoryModal
         visible={modals.manageInventory}
-        onClose={() => toggleModal('manageInventory', false)}
+        onClose={() => {
+          toggleModal('manageInventory', false);
+          setFieldErrors(null);
+          setManageInventoryDetail({
+            product_id: { _id: '' },
+            store: { _id: '' },
+            quantity: '',
+          });
+        }}
         fieldErrors={fieldErrors}
         handleChange={handleChange}
         handleManageInventory={handleManageInventory}

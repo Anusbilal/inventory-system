@@ -1,4 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import {
   AppFooter,
@@ -17,7 +23,6 @@ const Users = () => {
   const {
     setSearchUsers,
     searchUsers,
-    filteredData,
     toggleModal,
     modals,
     userDetail,
@@ -27,6 +32,9 @@ const Users = () => {
     setUserDetail,
     handlePermissions,
     handleRemoveUser,
+    availableUsers,
+    handlePageChange,
+    handleResetFields,
   } = useUser();
 
   return (
@@ -43,15 +51,19 @@ const Users = () => {
           buttonText="User"
         />
       }>
-      <Table
-        headers={USER_HEAD}
-        contentContainerStyle={styles.contentContainerStyle}>
-        {filteredData!.length > 0 ? (
-          filteredData?.map((item, index) => (
+      <Table headers={USER_HEAD}>
+        <FlatList
+          data={availableUsers?.users}
+          keyExtractor={item => item?._id}
+          renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
-              <Text style={[styles.cell, styles.firstCell]}>{item.name}</Text>
-              <Text style={[styles.cell, styles.secondCell]}>{item.phone}</Text>
-              <Text style={[styles.cell]}>{item.role}</Text>
+              <Text style={[styles.cell, styles.firstCell]}>
+                {item.name || 'N/A'}
+              </Text>
+              <Text style={[styles.cell, styles.secondCell]}>
+                {item.phone || 'N/A'}
+              </Text>
+              <Text style={[styles.cell]}>{item.role || 'N/A'}</Text>
 
               <View style={styles.iconContainer}>
                 <TouchableOpacity
@@ -70,12 +82,16 @@ const Users = () => {
                 </TouchableOpacity>
               </View>
             </View>
-          ))
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No results found</Text>
-          </View>
-        )}
+          )}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>No users found</Text>
+            </View>
+          }
+          onScrollEndDrag={handlePageChange}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainerStyle}
+        />
       </Table>
 
       <UserAccessModal
@@ -84,7 +100,9 @@ const Users = () => {
         visible={modals?.userAccessModal}
         onClose={() => {
           toggleModal('userAccessModal', false);
-          setUserDetail({});
+          if (!modals?.addUser) {
+            handleResetFields();
+          }
         }}
       />
 
@@ -107,7 +125,7 @@ const Users = () => {
         onClose={() => {
           toggleModal('addUser', false);
           toggleModal('editUser', false);
-          setUserDetail({});
+          handleResetFields();
         }}
         isAddUserModal={modals?.addUser}
         handleOpenConfirmationModal={() =>
@@ -122,7 +140,7 @@ export default Users;
 
 const styles = StyleSheet.create({
   contentContainerStyle: {
-    paddingBottom: 180,
+    paddingBottom: 200,
   },
   nonScrollableContainerStyle: {
     flexGrow: 1,

@@ -1,4 +1,5 @@
 import {
+  FlatList,
   Modal,
   StyleSheet,
   Text,
@@ -6,7 +7,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import React, { useMemo } from 'react';
+import React from 'react';
 import { CrossIcon } from '~/assets/svgs';
 import { COLORS, TYPOGRAPHY } from '~/constants';
 import AppFooter from '../footer/AppFooter';
@@ -14,19 +15,22 @@ import Table from '../table/Table';
 import { SELECT_PRODUCT_HEAD } from '~/constants/tableData';
 import RadioButton from '../buttons/RadioButton';
 
+type Tdata = {
+  name: string;
+  _id: string;
+};
+
 type TProps = {
   visible: boolean;
   onClose?: () => void;
+  handlePageChange: () => void;
   title?: string;
   searchValue?: string;
   handleSearchValue?: (e: string) => void;
-  handleSelect: (item: string) => void;
+  handleSelect: (item: Tdata) => void;
   selected?: string;
   searchPlaceholder: string;
-  data?: {
-    name: string;
-    id: number;
-  }[];
+  data?: Tdata[];
 };
 
 const SelectModal = ({
@@ -39,13 +43,8 @@ const SelectModal = ({
   selected,
   data,
   searchPlaceholder,
+  handlePageChange,
 }: TProps) => {
-  const filteredData = useMemo(() => {
-    return data?.filter(item =>
-      item.name.toLowerCase().includes(searchValue!.toLowerCase()),
-    );
-  }, [searchValue, data]);
-
   return (
     <Modal
       visible={visible}
@@ -66,25 +65,31 @@ const SelectModal = ({
           <Text style={styles.title}>{title}</Text>
 
           <Table headers={SELECT_PRODUCT_HEAD}>
-            {filteredData!.length > 0 ? (
-              filteredData?.map((item, index) => (
+            <FlatList
+              data={data}
+              keyExtractor={item => item?._id!}
+              renderItem={({ item, index }) => (
                 <TouchableOpacity
                   onPress={() => {
-                    handleSelect(item?.name);
+                    handleSelect(item);
                     onClose && onClose();
                   }}
                   activeOpacity={0.7}
                   style={styles.row}
                   key={index}>
-                  <Text style={styles.cell}>{item.name}</Text>
+                  <Text style={styles.cell}>{item.name || 'N/A'}</Text>
                   <RadioButton selected={item?.name === selected} />
                 </TouchableOpacity>
-              ))
-            ) : (
-              <View style={styles.emptyState}>
-                <Text style={styles.emptyText}>No results found</Text>
-              </View>
-            )}
+              )}
+              ListEmptyComponent={
+                <View style={styles.emptyState}>
+                  <Text style={styles.emptyText}>No results found</Text>
+                </View>
+              }
+              onScrollEndDrag={handlePageChange}
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={styles.contentContainerStyle}
+            />
           </Table>
         </View>
 
@@ -108,6 +113,9 @@ const styles = StyleSheet.create({
   },
   backdrop: {
     backgroundColor: COLORS.backdrop,
+  },
+  contentContainerStyle: {
+    paddingBottom: 200,
   },
   container: {
     backgroundColor: COLORS.white,

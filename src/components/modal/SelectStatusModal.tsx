@@ -3,13 +3,14 @@ import React from 'react';
 import ModalContainer from '../containers/ModalContainer';
 import { Button, RadioButton } from '..';
 import { COLORS, TYPOGRAPHY } from '~/constants';
+import { TProductStatus } from '~/types/product.types';
 
 type TProps = {
   visible: boolean;
   onClose?: () => void;
-  handleSelect: (value: string) => void;
+  handleSelect: (value: TProductStatus) => void;
   handleProduct: () => void;
-  selected: string;
+  selected: TProductStatus;
 };
 
 const SelectStatusModal = ({
@@ -24,23 +25,23 @@ const SelectStatusModal = ({
       <View style={styles.innerContainer}>
         <TouchableOpacity
           onPress={() => {
-            handleSelect('Active');
+            handleSelect(TProductStatus.ACTIVE);
             onClose && onClose();
           }}
           activeOpacity={0.7}
           style={[styles.container, styles.border]}>
           <Text style={styles.text}>Active</Text>
-          <RadioButton selected={selected === 'Active'} />
+          <RadioButton selected={selected === TProductStatus.ACTIVE} />
         </TouchableOpacity>
         <TouchableOpacity
           onPress={() => {
-            handleSelect('Inactive');
+            handleSelect(TProductStatus.INACTIVE);
             onClose && onClose();
           }}
           activeOpacity={0.7}
           style={styles.container}>
           <Text style={styles.text}>Inactive</Text>
-          <RadioButton selected={selected === 'Inactive'} />
+          <RadioButton selected={selected === TProductStatus.INACTIVE} />
         </TouchableOpacity>
       </View>
 

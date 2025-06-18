@@ -6,3 +6,4 @@ export { default as useProduct } from './product/useProduct';
 export { default as useStore } from './store/useStore';
 export { default as useActivity } from './activity/useActivity';
 export { default as useUser } from './user/useUser';
+export { default as useMe } from './user/useMe';

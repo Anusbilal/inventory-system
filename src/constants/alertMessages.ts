@@ -10,6 +10,44 @@ export const ERROR_MESSAGES = {
   user: 'User not found.',
   otpInvalid: 'Invalid PIN',
   confirmPassword: 'New password and confirm password does not matched.',
+  permissionDenied: 'Permission denied.',
+  serverError: 'Something went wrong.',
+  invalidCredentials: 'Invalid login credentials.',
+  userNotFound: 'User not found.',
+  emailExists: 'Email already registered.',
+  invalidToken: 'Invalid token.',
+  tokenExpired: 'Token expired.',
+  validationError: 'Validation failed',
+
+  nameRequired: 'Name is required',
+  phoneRequired: 'Phone is required',
+  emailRequired: 'Email is required',
+  emailInvalid: 'Invalid email format',
+  passwordRequired: 'Password is required',
+  passwordMinLength: 'Password must be at least 6 characters',
+  currentPasswordRequired: 'Current password is required',
+  newPasswordMinLength: 'New password must be at least 6 characters',
+  roleRequired: 'Role is required',
+
+  storeKeyRequired: 'Store key is required',
+  storeKeyExists: 'Store with this key already exists',
+  storeNotFound: 'Store not found',
+  invalidStoreId: 'Invalid store ID format',
+
+  skuRequired: 'SKU is required',
+  skuExists: 'Product with this SKU already exists',
+  productNotFound: 'Product not found',
+  invalidProductId: 'Invalid product ID format',
+  invalidQuantity: 'Quantity cannot be negative',
+  invalidStatus: 'Invalid status. Must be either "active" or "inactive"',
+
+  inventoryNotFound: 'Inventory not found',
+  invalidInventoryId: 'Invalid inventory ID format',
+  invalidInventoryStatus:
+    'Invalid status. Must be either "inbound" or "outbound"',
+  productsRequired: 'At least one product is required',
+  insufficientQuantity: 'Insufficient quantity for product',
+  invalidProductQuantity: 'Quantity must be at least 1',
 };
 
 export const SUCCESS_MESSAGES = {

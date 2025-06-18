@@ -31,31 +31,37 @@ const ManageInventoryModal = ({
       title="Manage Inventory">
       <InputField
         placeholder="Reason (optional)"
-        value={manageInventoryDetail.reason}
+        value={manageInventoryDetail?.reason}
         onChange={e => handleChange('reason', e)}
         errorMessage={fieldErrors?.reason}
       />
       <InputField
         placeholder="Select Product"
-        value={manageInventoryDetail.product}
-        onChange={e => handleChange('product', e)}
-        errorMessage={fieldErrors?.product}
+        value={manageInventoryDetail?.product_id?.sku}
+        onChange={e => handleChange('product_id', e)}
+        errorMessage={
+          typeof fieldErrors?.product_id === 'string'
+            ? fieldErrors?.product_id
+            : ''
+        }
         isRightIcon={ChevronDown}
         editable={false}
         onPressRightIcon={handleOpenSelectProductModal}
       />
       <InputField
         placeholder="Select Store"
-        value={manageInventoryDetail.store}
+        value={manageInventoryDetail?.store?.name}
         onChange={e => handleChange('store', e)}
-        errorMessage={fieldErrors?.store}
+        errorMessage={
+          typeof fieldErrors?.store === 'string' ? fieldErrors?.store : ''
+        }
         isRightIcon={ChevronDown}
         editable={false}
         onPressRightIcon={handleOpenSelectStoreModal}
       />
       <InputField
         placeholder="Quantity"
-        value={manageInventoryDetail.quantity}
+        value={manageInventoryDetail?.quantity}
         onChange={e => handleChange('quantity', e)}
         errorMessage={fieldErrors?.quantity}
         keyboardType="number-pad"

@@ -27,7 +27,7 @@ const UserAccessModal = ({
 
   useEffect(() => {
     if (userDetail.access) {
-      setSelectedChildren(userDetail.access);
+      setSelectedChildren(userDetail.access || []);
     }
   }, [userDetail.access]);
 

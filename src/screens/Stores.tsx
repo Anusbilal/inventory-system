@@ -1,4 +1,10 @@
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import {
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import { AppFooter, ContainerHeader, StoreModal } from '~/components';
 import Table from '~/components/table/Table';
@@ -11,13 +17,16 @@ const Stores = () => {
   const {
     setSearchStores,
     searchStores,
-    filteredData,
     toggleModal,
     modals,
     storeDetail,
     fieldErrors,
     handleChange,
     handleStore,
+    handlePageChange,
+    availableStores,
+    setFieldErrors,
+    setStoreDetail,
   } = useStore();
 
   return (
@@ -34,30 +43,38 @@ const Stores = () => {
           buttonText="Store"
         />
       }>
-      <Table
-        headers={STORES_HEAD}
-        contentContainerStyle={styles.contentContainerStyle}>
-        {filteredData!.length > 0 ? (
-          filteredData?.map((item, index) => (
+      <Table headers={STORES_HEAD}>
+        <FlatList
+          data={availableStores?.stores}
+          keyExtractor={item => item?._id!}
+          renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
-              <Text style={[styles.cell, styles.firstCell]}>{item.name}</Text>
-              <Text style={[styles.cell, styles.textCenter]}>{item.items}</Text>
+              <Text style={[styles.cell, styles.firstCell]}>
+                {item.name || 'N/A'}
+              </Text>
+              <Text style={[styles.cell, styles.textCenter]}>
+                {item.items_quantity || 0}
+              </Text>
 
               <TouchableOpacity
                 style={styles.cell}
                 onPress={() => {
                   toggleModal('editStore', true);
-                  handleChange('storeName', item?.name);
+                  setStoreDetail(item);
                 }}>
                 <EditIcon width={24} height={24} />
               </TouchableOpacity>
             </View>
-          ))
-        ) : (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>No results found</Text>
-          </View>
-        )}
+          )}
+          ListEmptyComponent={
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>No stores found</Text>
+            </View>
+          }
+          onScrollEndDrag={handlePageChange}
+          showsVerticalScrollIndicator={false}
+          contentContainerStyle={styles.contentContainerStyle}
+        />
       </Table>
 
       <StoreModal
@@ -69,7 +86,8 @@ const Stores = () => {
         onClose={() => {
           toggleModal('addStore', false);
           toggleModal('editStore', false);
-          handleChange('storeName', '');
+          setStoreDetail({ name: '' });
+          setFieldErrors(null);
         }}
         title={modals?.addStore ? 'Add Store' : 'Update Store'}
       />
@@ -81,7 +99,7 @@ export default Stores;
 
 const styles = StyleSheet.create({
   contentContainerStyle: {
-    paddingBottom: 180,
+    paddingBottom: 200,
   },
   nonScrollableContainerStyle: {
     flexGrow: 1,
