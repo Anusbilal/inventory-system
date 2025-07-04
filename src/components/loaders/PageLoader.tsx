@@ -5,9 +5,10 @@ import {
   ActivityIndicator,
   Modal,
   Dimensions,
+  Image,
 } from 'react-native';
 import { useQuery } from '@tanstack/react-query';
-import { COLORS } from '~/constants';
+import { COLORS, IMAGES } from '~/constants';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 const { width, height } = Dimensions.get('window');
@@ -24,9 +25,9 @@ const Loading = () => {
       <Modal animationType="fade" transparent={true} visible={true}>
         <View style={styles.centeredView}>
           <View style={styles.transparent} />
-          <View style={styles.modalView}>
-            <ActivityIndicator size="large" color={COLORS.blue} />
-          </View>
+          <Image source={IMAGES.logo} />
+
+          <ActivityIndicator size="large" color={COLORS.blue} />
         </View>
       </Modal>
     </SafeAreaView>
@@ -51,21 +52,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  modalView: {
-    margin: 20,
-    borderRadius: 20,
-    backgroundColor: 'white',
-    padding: 35,
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
+    gap: 10,
   },
 });
 

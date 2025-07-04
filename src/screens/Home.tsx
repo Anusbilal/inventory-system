@@ -9,10 +9,11 @@ import {
 } from '~/components';
 import { PlusIcon } from '~/assets/svgs';
 import { useHome } from '~/hook';
-import { HOME_DATA } from '~/constants/dummyData';
+import { HOME_DATA, titleToKeyMap } from '~/constants/dummyData';
 import { TRootStackParamList } from '~/types/screen.types';
 import { TStore } from '~/types/store.types';
 import { TProduct } from '~/types/product.types';
+import { ACCESS } from '~/constants/accessData';
 
 const Home = () => {
   const {
@@ -33,6 +34,8 @@ const Home = () => {
     availableStores,
     setManageInventoryDetail,
     setFieldErrors,
+    analytics,
+    hasAccess,
   } = useHome();
 
   return (
@@ -43,7 +46,7 @@ const Home = () => {
       <View style={styles.grid}>
         {HOME_DATA.map((item, index) => (
           <HomeCard
-            qty={item?.qty}
+            qty={analytics?.[titleToKeyMap[item.title]] || 0}
             title={item?.title}
             key={index}
             onPress={() =>
@@ -58,6 +61,7 @@ const Home = () => {
         iconProps={{ width: 20, height: 20 }}
         onPress={() => toggleModal('manageInventory', true)}
         text="Manage Inventory"
+        isDisabled={!hasAccess(ACCESS.CREATE_INVENTORY)}
       />
 
       <SelectModal
@@ -69,19 +73,30 @@ const Home = () => {
         title="Select Product"
         handleSearchValue={e => setSearchProduct(e)}
         searchValue={searchProduct}
-        handleSelect={item =>
+        handleSelect={item => {
           setManageInventoryDetail(prev => ({
             ...prev,
             product_id: { _id: item?._id, sku: item?.name },
-          }))
-        }
+          }));
+          setFieldErrors(prevErrors => {
+            if (!prevErrors) return null;
+            return {
+              ...prevErrors,
+              product_id: {},
+            };
+          });
+        }}
         selected={(manageInventoryDetail?.product_id as TProduct)?._id}
         searchPlaceholder="Search product by sku"
-        data={availableProducts?.map(item => ({
-          _id: item?._id,
-          name: item?.sku,
-          qty: String(item?.quantity),
-        }))}
+        data={
+          hasAccess(ACCESS.VIEW_PRODUCTS)
+            ? availableProducts?.map(item => ({
+                _id: item?._id,
+                name: item?.sku,
+                qty: String(item?.quantity),
+              }))
+            : undefined
+        }
         handlePageChange={handleProductPageChange}
       />
 
@@ -94,18 +109,29 @@ const Home = () => {
         title="Select Store"
         handleSearchValue={e => setSearchStore(e)}
         searchValue={searchStore}
-        handleSelect={item =>
+        handleSelect={item => {
           setManageInventoryDetail(prev => ({
             ...prev,
             store: { _id: item?._id, name: item?.name },
-          }))
-        }
+          }));
+          setFieldErrors(prevErrors => {
+            if (!prevErrors) return null;
+            return {
+              ...prevErrors,
+              store: {},
+            };
+          });
+        }}
         selected={(manageInventoryDetail?.store as TStore)?._id}
         searchPlaceholder="Search store by name"
-        data={availableStores?.map(item => ({
-          _id: item?._id,
-          name: item?.name,
-        }))}
+        data={
+          hasAccess(ACCESS.VIEW_STORES)
+            ? availableStores?.map(item => ({
+                _id: item?._id,
+                name: item?.name,
+              }))
+            : undefined
+        }
         handlePageChange={handleStorePageChange}
       />
 

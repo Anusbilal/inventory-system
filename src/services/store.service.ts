@@ -7,7 +7,7 @@ export const getStores = async (
   q?: string,
 ): Promise<TGetStoresResponse> => {
   try {
-    let url = `/store?page=${page}&size=${size}`;
+    let url = `/stores?page=${page}&size=${size}`;
 
     if (q) {
       url += `&q=${q}`;
@@ -23,9 +23,7 @@ export const getStores = async (
 
 export const addStore = async (storeData: Partial<TStore>) => {
   try {
-    const { data } = await axiosInstance.post('/store/add', {
-      name: storeData?.name,
-    });
+    const { data } = await axiosInstance.post('/stores', storeData);
 
     return data;
   } catch (error) {
@@ -35,8 +33,9 @@ export const addStore = async (storeData: Partial<TStore>) => {
 
 export const updateStore = async (storeData: Partial<TStore>) => {
   try {
-    const { data } = await axiosInstance.put(`/store/${storeData?._id}`, {
+    const { data } = await axiosInstance.put(`/stores`, {
       name: storeData?.name,
+      _id: storeData?._id,
     });
 
     return data;

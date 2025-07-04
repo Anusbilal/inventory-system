@@ -43,10 +43,7 @@ const useSignIn = () => {
     onMutate: startLoading,
     onSuccess: async (data: TLoginResponse) => {
       if (data?.user) {
-        const tokenData = {
-          token: data.token,
-        };
-        await login(tokenData);
+        await login(data);
       }
     },
     onError: (error: TError) => {

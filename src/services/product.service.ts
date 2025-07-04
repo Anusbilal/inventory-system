@@ -1,16 +1,24 @@
-import { TGetProductsResponse, TProduct } from '~/types/product.types';
+import {
+  TGetProductsResponse,
+  TProduct,
+  TProductStatus,
+} from '~/types/product.types';
 import { axiosInstance } from './axios.service';
 
 export const getProducts = async (
   page: string,
-  limit: string,
+  size: string,
   q?: string,
+  status?: TProductStatus,
 ): Promise<TGetProductsResponse> => {
   try {
-    let url = `/products?page=${page}&limit=${limit}`;
+    let url = `/products?page=${page}&size=${size}`;
 
     if (q) {
       url += `&q=${q}`;
+    }
+    if (status) {
+      url += `&status=${status}`;
     }
 
     const { data } = await axiosInstance.get(url);
@@ -23,7 +31,7 @@ export const getProducts = async (
 
 export const addProduct = async (productData: TProduct) => {
   try {
-    const { data } = await axiosInstance.post('/products/add', productData);
+    const { data } = await axiosInstance.post('/products', productData);
 
     return data;
   } catch (error) {
@@ -33,10 +41,7 @@ export const addProduct = async (productData: TProduct) => {
 
 export const updateProduct = async (productData: TProduct) => {
   try {
-    const { data } = await axiosInstance.put(
-      `/products/${productData?._id}`,
-      productData,
-    );
+    const { data } = await axiosInstance.put(`/products`, productData);
 
     return data;
   } catch (error) {

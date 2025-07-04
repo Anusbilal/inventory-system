@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { ERROR_MESSAGES } from '~/constants/alertMessages';
 import { TProductStatus } from '~/types/product.types';
 
-// Add product validation schema
 export const addProductSchema = z.object({
   sku: z
     .string()
@@ -11,10 +10,11 @@ export const addProductSchema = z.object({
   status: z.enum([TProductStatus.ACTIVE, TProductStatus.INACTIVE], {
     message: ERROR_MESSAGES.invalidStatus,
   }),
+  created_by: z.string({ required_error: ERROR_MESSAGES.userNotFound }).trim(),
 });
 
-// Update product validation schema
 export const updateProductSchema = z.object({
+  _id: z.string({ required_error: ERROR_MESSAGES.idRequired }).trim(),
   sku: z
     .string()
     .min(1, ERROR_MESSAGES.skuRequired)

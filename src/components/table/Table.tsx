@@ -32,7 +32,6 @@ const Table = ({ headers, children }: TableProps) => {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
     overflow: 'hidden',
     width: '100%',
   },

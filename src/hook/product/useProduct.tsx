@@ -15,8 +15,9 @@ import { validateWithZod } from '~/utils/error-handling';
 import {
   addProductSchema,
   updateProductSchema,
-} from '~/validations/productValidation';
-import { useMe } from '..';
+} from '~/validations/product.schema';
+import { useUserStore } from '~/stores/UserStore';
+import { ACCESS } from '~/constants/accessData';
 
 const useProduct = () => {
   const [searchProducts, setSearchProducts] = useState('');
@@ -34,17 +35,25 @@ const useProduct = () => {
   const { startLoading, startPageLoading, stopLoading, stopPageLoading } =
     useLoading();
   const [pageNo, setPageNo] = useState(1);
-  const { userData } = useMe();
+  const { user, hasAccess } = useUserStore(store => store);
 
   const toggleModal = (key: keyof typeof modals, value: boolean) => {
     setModals(prev => ({ ...prev, [key]: value }));
   };
 
-  const handleChange = (name: string, value: string) => {
+  const handleChange = (name: string, value: any) => {
     setProductDetail(prev => ({
       ...prev,
       [name]: value,
     }));
+
+    setFieldErrors(prevErrors => {
+      if (!prevErrors) return null;
+      return {
+        ...prevErrors,
+        [name]: undefined,
+      };
+    });
   };
 
   const {
@@ -54,14 +63,14 @@ const useProduct = () => {
   } = useQuery({
     queryKey: ['getProducts', pageNo, debouceSearch],
     queryFn: () => getProducts(String(pageNo), String(10), debouceSearch),
-    enabled: !!pageNo,
+    enabled: !!pageNo && hasAccess(ACCESS.VIEW_PRODUCTS),
     placeholderData: keepPreviousData,
   });
 
   const handlePageChange = () => {
     if (
-      availableProducts?.pagination?.totalPages &&
-      pageNo < availableProducts?.pagination?.totalPages
+      availableProducts?.total_pages &&
+      pageNo < availableProducts?.total_pages
     ) {
       setPageNo(prev => prev + 1);
     }
@@ -72,7 +81,7 @@ const useProduct = () => {
       setFieldErrors(null);
 
       const validateData = {
-        created_by: userData?._id,
+        created_by: user?._id,
         sku: productDetail?.sku,
         status: productDetail?.status,
         _id: productDetail?._id,
@@ -80,15 +89,11 @@ const useProduct = () => {
 
       if (modals.addProduct) {
         await validateWithZod(addProductSchema, validateData);
-        await createProductMutation.mutateAsync(validateData as TProduct);
-        toggleModal('addProduct', false);
+        createProductMutation.mutate(validateData as TProduct);
       } else if (modals.editProduct) {
         await validateWithZod(updateProductSchema, validateData);
-        await updateProductMutation.mutateAsync(validateData as TProduct);
-        toggleModal('editProduct', false);
+        updateProductMutation.mutate(validateData as TProduct);
       }
-
-      setProductDetail({ sku: '' });
     } catch (validationErrors) {
       setFieldErrors(validationErrors as TProduct);
     }
@@ -100,10 +105,15 @@ const useProduct = () => {
     onSuccess: data => {
       if (data) {
         refetch();
+        toggleModal('addProduct', false);
+        setProductDetail({ sku: '' });
       }
     },
     onError: (error: TError) => {
-      if (error.response.data.error) {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
         Alert.alert('Failed:', error.response.data.error);
       } else {
         Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
@@ -117,10 +127,16 @@ const useProduct = () => {
     onSuccess: data => {
       if (data) {
         refetch();
+        toggleModal('editProduct', false);
+
+        setProductDetail({ sku: '' });
       }
     },
     onError: (error: TError) => {
-      if (error.response.data.error) {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
         Alert.alert('Failed:', error.response.data.error);
       } else {
         Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
@@ -129,7 +145,11 @@ const useProduct = () => {
     onSettled: stopLoading,
   });
 
-  if (isLoading) {
+  if (
+    isLoading ||
+    createProductMutation.isPending ||
+    updateProductMutation?.isPending
+  ) {
     startPageLoading();
   } else {
     stopPageLoading();
@@ -148,6 +168,7 @@ const useProduct = () => {
     availableProducts,
     setFieldErrors,
     setProductDetail,
+    hasAccess,
   };
 };
 export default useProduct;

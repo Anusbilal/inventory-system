@@ -7,4 +7,9 @@ export default {
   grey: '#7C7C7C',
   error: '#970003',
   backdrop: '#00000033',
+  green: '#1AC929',
+  red: '#E01111',
+  disabledBlue: 'rgba(11, 58, 125, 0.6)',
+  disabledGrey: 'rgba(124, 124, 124, 0.4)',
+  disabledRed: 'rgba(224, 17, 17, 0.4)',
 };

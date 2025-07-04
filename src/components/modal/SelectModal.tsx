@@ -50,8 +50,7 @@ const SelectModal = ({
       visible={visible}
       animationType="fade"
       transparent
-      onRequestClose={onClose}
-      presentationStyle="overFullScreen">
+      onRequestClose={onClose}>
       <View style={styles.modalWrapper}>
         <TouchableWithoutFeedback onPress={onClose}>
           <View style={styles.backdrop} />
@@ -78,7 +77,7 @@ const SelectModal = ({
                   style={styles.row}
                   key={index}>
                   <Text style={styles.cell}>{item.name || 'N/A'}</Text>
-                  <RadioButton selected={item?.name === selected} />
+                  <RadioButton selected={item?._id === selected} />
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
@@ -112,10 +111,11 @@ const styles = StyleSheet.create({
     position: 'relative',
   },
   backdrop: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: COLORS.backdrop,
   },
   contentContainerStyle: {
-    paddingBottom: 200,
+    paddingBottom: 95,
   },
   container: {
     backgroundColor: COLORS.white,
@@ -123,7 +123,6 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     paddingTop: 14,
     maxHeight: '95%',
-    flex: 1,
   },
   title: {
     ...TYPOGRAPHY.heading4,
@@ -143,8 +142,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     minHeight: 36,
     backgroundColor: COLORS.white,
-    borderTopWidth: 1,
     borderColor: COLORS.grey200,
+    borderTopWidth: 1,
   },
   cell: {
     flex: 1,

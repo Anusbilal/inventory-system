@@ -18,6 +18,7 @@ import { USER_HEAD } from '~/constants/tableData';
 import { useUser } from '~/hook';
 import { COLORS, TYPOGRAPHY } from '~/constants';
 import { EditIcon, UserSheildIcon } from '~/assets/svgs';
+import { ACCESS } from '~/constants/accessData';
 
 const Users = () => {
   const {
@@ -35,6 +36,7 @@ const Users = () => {
     availableUsers,
     handlePageChange,
     handleResetFields,
+    hasAccess,
   } = useUser();
 
   return (
@@ -49,11 +51,14 @@ const Users = () => {
           isbutton
           onPressButton={() => toggleModal('addUser', true)}
           buttonText="User"
+          isDisabled={!hasAccess(ACCESS.CREATE_USER)}
         />
       }>
       <Table headers={USER_HEAD}>
         <FlatList
-          data={availableUsers?.users}
+          data={
+            hasAccess(ACCESS.VIEW_USERS) ? availableUsers?.users : undefined
+          }
           keyExtractor={item => item?._id}
           renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
@@ -70,22 +75,44 @@ const Users = () => {
                   onPress={() => {
                     setUserDetail(item);
                     toggleModal('editUser', true);
-                  }}>
-                  <EditIcon width={24} height={24} />
+                  }}
+                  disabled={!hasAccess(ACCESS.UPDATE_USER)}>
+                  <EditIcon
+                    width={24}
+                    height={24}
+                    color={
+                      hasAccess(ACCESS.UPDATE_USER)
+                        ? COLORS.grey
+                        : COLORS.disabledGrey
+                    }
+                  />
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => {
                     setUserDetail(item);
                     toggleModal('userAccessModal', true);
-                  }}>
-                  <UserSheildIcon width={24} height={24} />
+                  }}
+                  disabled={!hasAccess(ACCESS.UPDATE_USER)}>
+                  <UserSheildIcon
+                    width={24}
+                    height={24}
+                    color={
+                      hasAccess(ACCESS.UPDATE_USER)
+                        ? COLORS.grey
+                        : COLORS.disabledGrey
+                    }
+                  />
                 </TouchableOpacity>
               </View>
             </View>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No users found</Text>
+              <Text style={styles.emptyText}>
+                {hasAccess(ACCESS.VIEW_USERS)
+                  ? 'No users found'
+                  : 'No access granted.'}
+              </Text>
             </View>
           }
           onScrollEndDrag={handlePageChange}
@@ -131,6 +158,7 @@ const Users = () => {
         handleOpenConfirmationModal={() =>
           toggleModal('confirmationModal', true)
         }
+        isDisabledDelete={!hasAccess(ACCESS.DELETE_USER)}
       />
     </ContainerHeader>
   );

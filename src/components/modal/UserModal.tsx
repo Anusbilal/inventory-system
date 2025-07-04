@@ -3,6 +3,7 @@ import { InputField, Button, ModalContainer } from '..';
 import { TAccountUser } from '~/types/user.types';
 import { StyleSheet, TouchableOpacity } from 'react-native';
 import { RemoveUser } from '~/assets/svgs';
+import { COLORS } from '~/constants';
 
 type TProps = {
   visible: boolean;
@@ -13,6 +14,7 @@ type TProps = {
   handleUser: () => void;
   handleOpenConfirmationModal: () => void;
   userDetail: Partial<TAccountUser>;
+  isDisabledDelete?: boolean;
 };
 
 const UserModal = ({
@@ -24,6 +26,7 @@ const UserModal = ({
   userDetail,
   isAddUserModal,
   handleOpenConfirmationModal,
+  isDisabledDelete,
 }: TProps) => {
   return (
     <ModalContainer
@@ -68,7 +71,9 @@ const UserModal = ({
         <TouchableOpacity
           onPress={handleOpenConfirmationModal}
           style={styles.removeUserIcon}>
-          <RemoveUser />
+          <RemoveUser
+            color={isDisabledDelete ? COLORS.disabledRed : COLORS.red}
+          />
         </TouchableOpacity>
       )}
 

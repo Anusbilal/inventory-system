@@ -6,14 +6,10 @@ export type TStore = {
   _id: string;
 };
 
-export type TStorePagination = {
-  total: number;
-  page: number;
-  size: number;
-  totalPages: number;
-};
-
 export type TGetStoresResponse = {
+  total_pages: number;
+  total_rows: number;
+  from: number;
+  to: number;
   stores: TStore[];
-  pagination: TStorePagination;
 };

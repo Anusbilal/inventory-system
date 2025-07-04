@@ -18,7 +18,7 @@ export const ERROR_MESSAGES = {
   invalidToken: 'Invalid token.',
   tokenExpired: 'Token expired.',
   validationError: 'Validation failed',
-
+  leastAccess: 'At least one access is required.',
   nameRequired: 'Name is required',
   phoneRequired: 'Phone is required',
   emailRequired: 'Email is required',
@@ -28,12 +28,12 @@ export const ERROR_MESSAGES = {
   currentPasswordRequired: 'Current password is required',
   newPasswordMinLength: 'New password must be at least 6 characters',
   roleRequired: 'Role is required',
-
+  idRequired: 'Id is required',
   storeKeyRequired: 'Store key is required',
   storeKeyExists: 'Store with this key already exists',
   storeNotFound: 'Store not found',
   invalidStoreId: 'Invalid store ID format',
-
+  quantityReq: 'Quantity is required',
   skuRequired: 'SKU is required',
   skuExists: 'Product with this SKU already exists',
   productNotFound: 'Product not found',

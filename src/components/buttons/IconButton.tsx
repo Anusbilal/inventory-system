@@ -15,6 +15,7 @@ type TProps = {
   onPress?: () => void;
   text?: string;
   buttonContainerStyle?: StyleProp<ViewStyle>;
+  isDisabled?: boolean;
 };
 
 const IconButton = ({
@@ -23,12 +24,14 @@ const IconButton = ({
   iconProps,
   text,
   buttonContainerStyle,
+  isDisabled,
 }: TProps) => {
   return (
     <TouchableOpacity
-      style={[styles.btn, buttonContainerStyle]}
+      style={[styles.btn, isDisabled && styles.disabled, buttonContainerStyle]}
       activeOpacity={0.8}
-      onPress={onPress}>
+      onPress={onPress}
+      disabled={isDisabled}>
       <Icon color={COLORS.white} {...iconProps} />
       <Text style={styles.text}>{text}</Text>
     </TouchableOpacity>
@@ -54,5 +57,8 @@ const styles = StyleSheet.create({
     textTransform: 'capitalize',
     textAlignVertical: 'center',
     includeFontPadding: false,
+  },
+  disabled: {
+    backgroundColor: COLORS.disabledBlue,
   },
 });

@@ -9,7 +9,7 @@ import { formatToCustomDate } from '~/utils/format-date';
 type TProps = {
   visible: boolean;
   onClose?: () => void;
-  handleActivityFilter: () => void;
+  handleApplyFilter: () => void;
   activityFilterDetail?: Partial<TActivityFilters>;
   handleOpenStartDate: () => void;
   handleOpenEndDate: () => void;
@@ -19,7 +19,7 @@ type TProps = {
 const ActivityFilterModal = ({
   visible,
   onClose,
-  handleActivityFilter,
+  handleApplyFilter,
   activityFilterDetail,
   handleOpenEndDate,
   handleOpenStartDate,
@@ -45,7 +45,7 @@ const ActivityFilterModal = ({
         onPressRightIcon={handleOpenEndDate}
       />
 
-      <Button text="Apply" onPress={handleActivityFilter} />
+      <Button text="Apply" onPress={handleApplyFilter} />
       <Button
         text="Clear"
         onPress={handleClearFilter}

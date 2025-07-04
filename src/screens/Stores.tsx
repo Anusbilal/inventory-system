@@ -12,6 +12,7 @@ import { STORES_HEAD } from '~/constants/tableData';
 import { useStore } from '~/hook';
 import { COLORS, TYPOGRAPHY } from '~/constants';
 import { EditIcon } from '~/assets/svgs';
+import { ACCESS } from '~/constants/accessData';
 
 const Stores = () => {
   const {
@@ -27,6 +28,7 @@ const Stores = () => {
     availableStores,
     setFieldErrors,
     setStoreDetail,
+    hasAccess,
   } = useStore();
 
   return (
@@ -41,11 +43,14 @@ const Stores = () => {
           isbutton
           onPressButton={() => toggleModal('addStore', true)}
           buttonText="Store"
+          isDisabled={!hasAccess(ACCESS.CREATE_STORE)}
         />
       }>
       <Table headers={STORES_HEAD}>
         <FlatList
-          data={availableStores?.stores}
+          data={
+            hasAccess(ACCESS.VIEW_STORES) ? availableStores?.stores : undefined
+          }
           keyExtractor={item => item?._id!}
           renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
@@ -61,14 +66,27 @@ const Stores = () => {
                 onPress={() => {
                   toggleModal('editStore', true);
                   setStoreDetail(item);
-                }}>
-                <EditIcon width={24} height={24} />
+                }}
+                disabled={!hasAccess(ACCESS.UPDATE_STORE)}>
+                <EditIcon
+                  width={24}
+                  height={24}
+                  color={
+                    hasAccess(ACCESS.UPDATE_STORE)
+                      ? COLORS.grey
+                      : COLORS.disabledGrey
+                  }
+                />
               </TouchableOpacity>
             </View>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No stores found</Text>
+              <Text style={styles.emptyText}>
+                {hasAccess(ACCESS.VIEW_STORES)
+                  ? 'No stores found'
+                  : 'No access granted.'}
+              </Text>
             </View>
           }
           onScrollEndDrag={handlePageChange}

@@ -4,14 +4,13 @@ import { TStore } from '~/types/store.types';
 import { useDebounce } from '../useDebounce';
 import useLoading from '../useLoading';
 import { addStore, getStores, updateStore } from '~/services/store.service';
-import {
-  addStoreSchema,
-  updateStoreSchema,
-} from '~/validations/storeValidation';
+import { addStoreSchema, updateStoreSchema } from '~/validations/store.schema';
 import { validateWithZod } from '~/utils/error-handling';
 import { TError } from '~/types/error.types';
 import { Alert } from 'react-native';
 import { ERROR_MESSAGES } from '~/constants/alertMessages';
+import { useUserStore } from '~/stores/UserStore';
+import { ACCESS } from '~/constants/accessData';
 
 const useStore = () => {
   const [searchStores, setSearchStores] = useState('');
@@ -27,6 +26,7 @@ const useStore = () => {
   const { startLoading, startPageLoading, stopLoading, stopPageLoading } =
     useLoading();
   const [pageNo, setPageNo] = useState(1);
+  const { hasAccess } = useUserStore(store => store);
 
   const toggleModal = (key: keyof typeof modals, value: boolean) => {
     setModals(prev => ({ ...prev, [key]: value }));
@@ -37,6 +37,14 @@ const useStore = () => {
       ...prev,
       [name]: value,
     }));
+
+    setFieldErrors(prevErrors => {
+      if (!prevErrors) return null;
+      return {
+        ...prevErrors,
+        [name]: undefined,
+      };
+    });
   };
 
   const {
@@ -46,15 +54,12 @@ const useStore = () => {
   } = useQuery({
     queryKey: ['getStores', pageNo, debouceSearch],
     queryFn: () => getStores(String(pageNo), String(10), debouceSearch),
-    enabled: !!pageNo,
+    enabled: !!pageNo && hasAccess(ACCESS.VIEW_STORES),
     placeholderData: keepPreviousData,
   });
 
   const handlePageChange = () => {
-    if (
-      availableStores?.pagination?.totalPages &&
-      pageNo < availableStores?.pagination?.totalPages
-    ) {
+    if (availableStores?.total_pages && pageNo < availableStores?.total_pages) {
       setPageNo(prev => prev + 1);
     }
   };
@@ -65,15 +70,11 @@ const useStore = () => {
 
       if (modals.addStore) {
         await validateWithZod(addStoreSchema, storeDetail);
-        await createStoreMutation.mutateAsync(storeDetail);
-        toggleModal('addStore', false);
+        createStoreMutation.mutate(storeDetail);
       } else if (modals.editStore) {
         await validateWithZod(updateStoreSchema, storeDetail);
-        await updateStoreMutation.mutateAsync(storeDetail);
-        toggleModal('editStore', false);
+        updateStoreMutation.mutate(storeDetail);
       }
-
-      setStoreDetail({ name: '' });
     } catch (validationErrors) {
       setFieldErrors(validationErrors as TStore);
     }
@@ -85,27 +86,15 @@ const useStore = () => {
     onSuccess: data => {
       if (data) {
         refetch();
+        toggleModal('addStore', false);
+        setStoreDetail({ name: '' });
       }
     },
     onError: (error: TError) => {
-      if (error.response.data.error) {
-        Alert.alert('Failed:', error.response.data.error);
-      } else {
-        Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
-      }
-    },
-    onSettled: stopLoading,
-  });
-  const updateStoreMutation = useMutation({
-    mutationFn: updateStore,
-    onMutate: startLoading,
-    onSuccess: data => {
-      if (data) {
-        refetch();
-      }
-    },
-    onError: (error: TError) => {
-      if (error.response.data.error) {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
         Alert.alert('Failed:', error.response.data.error);
       } else {
         Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
@@ -114,7 +103,34 @@ const useStore = () => {
     onSettled: stopLoading,
   });
 
-  if (isLoading) {
+  const updateStoreMutation = useMutation({
+    mutationFn: updateStore,
+    onMutate: startLoading,
+    onSuccess: data => {
+      if (data) {
+        refetch();
+        toggleModal('editStore', false);
+        setStoreDetail({ name: '' });
+      }
+    },
+    onError: (error: TError) => {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
+        Alert.alert('Failed:', error.response.data.error);
+      } else {
+        Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
+      }
+    },
+    onSettled: stopLoading,
+  });
+
+  if (
+    isLoading ||
+    createStoreMutation.isPending ||
+    updateStoreMutation?.isPending
+  ) {
     startPageLoading();
   } else {
     stopPageLoading();
@@ -133,6 +149,7 @@ const useStore = () => {
     setStoreDetail,
     setFieldErrors,
     availableStores,
+    hasAccess,
   };
 };
 export default useStore;

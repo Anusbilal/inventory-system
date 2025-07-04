@@ -3,8 +3,9 @@ import { TableHeader } from '~/components/table/Table';
 export const SELECT_PRODUCT_HEAD: TableHeader[] = [{ title: 'Name' }];
 export const SELECT_STORE_HEAD: TableHeader[] = [{ title: 'Name' }];
 export const PRODUCTS_HEAD: TableHeader[] = [
-  { title: 'Name', style: { flex: 3 } },
+  { title: 'Name', style: { flex: 2 } },
   { title: 'Qty', style: { textAlign: 'center' } },
+  { title: 'Status', style: { textAlign: 'center' } },
   { title: 'Actions', style: { textAlign: 'center' } },
 ];
 export const STORES_HEAD: TableHeader[] = [

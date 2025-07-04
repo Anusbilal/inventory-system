@@ -1,18 +1,15 @@
 import { StyleSheet, Text, View } from 'react-native';
 import React from 'react';
 import { COLORS, TYPOGRAPHY } from '~/constants';
-import { formatToCustomDate } from '~/utils/format-date';
+import { TGetActivities } from '~/types/activity.types';
 
-type TProps = {
-  content: string;
-  date: string;
-};
+type TProps = TGetActivities & {};
 
-const ActivityCard = ({ date, content }: TProps) => {
+const ActivityCard = ({ date_time, activity }: TProps) => {
   return (
     <View style={styles.container}>
-      <Text style={styles.contentText}>{content}</Text>
-      <Text style={styles.date}>{formatToCustomDate(date)}</Text>
+      <Text style={styles.contentText}>{activity}</Text>
+      <Text style={styles.date}>{date_time}</Text>
     </View>
   );
 };

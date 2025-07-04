@@ -4,11 +4,11 @@ import { getTokenData } from '~/utils/storage';
 
 export const getUsers = async (
   page: string,
-  limit: string,
+  size: string,
   q?: string,
 ): Promise<TGetUsersResponse> => {
   try {
-    let url = `/users?page=${page}&limit=${limit}`;
+    let url = `/users?page=${page}&size=${size}`;
 
     if (q) {
       url += `&q=${q}`;
@@ -24,7 +24,7 @@ export const getUsers = async (
 
 export const addUser = async (userData: TAccountUser) => {
   try {
-    const { data } = await axiosInstance.post('/users/add', userData);
+    const { data } = await axiosInstance.post('/users', userData);
 
     return data;
   } catch (error) {
@@ -34,10 +34,7 @@ export const addUser = async (userData: TAccountUser) => {
 
 export const updateUser = async (userData: TAccountUser) => {
   try {
-    const { data } = await axiosInstance.put(
-      `/users/${userData?._id}`,
-      userData,
-    );
+    const { data } = await axiosInstance.put(`/users`, userData);
 
     return data;
   } catch (error) {
@@ -69,7 +66,7 @@ export const getCurrentUser = async () => {
   try {
     const userData = await getTokenData();
 
-    const { data } = await axiosInstance.get(`/users/${userData?._id}`);
+    const { data } = await axiosInstance.get(`/users/${userData?.user?._id}`);
 
     return data?.user as TAccountUser;
   } catch (error) {

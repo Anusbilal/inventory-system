@@ -17,6 +17,8 @@ import { PRODUCTS_HEAD } from '~/constants/tableData';
 import { useProduct } from '~/hook';
 import { COLORS, TYPOGRAPHY } from '~/constants';
 import { EditIcon } from '~/assets/svgs';
+import { TProductStatus } from '~/types/product.types';
+import { ACCESS } from '~/constants/accessData';
 
 const Products = () => {
   const {
@@ -32,6 +34,7 @@ const Products = () => {
     availableProducts,
     setFieldErrors,
     setProductDetail,
+    hasAccess,
   } = useProduct();
 
   return (
@@ -46,11 +49,16 @@ const Products = () => {
           isbutton
           onPressButton={() => toggleModal('addProduct', true)}
           buttonText="Product"
+          isDisabled={!hasAccess(ACCESS.CREATE_PRODUCT)}
         />
       }>
       <Table headers={PRODUCTS_HEAD}>
         <FlatList
-          data={availableProducts?.products}
+          data={
+            hasAccess(ACCESS.VIEW_PRODUCTS)
+              ? availableProducts?.products
+              : undefined
+          }
           keyExtractor={item => item?._id!}
           renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
@@ -61,19 +69,46 @@ const Products = () => {
                 {item.quantity || 0}
               </Text>
 
+              <View style={styles.cell}>
+                <View
+                  style={[
+                    styles.status,
+                    {
+                      backgroundColor:
+                        item?.status === TProductStatus.ACTIVE
+                          ? COLORS.green
+                          : COLORS.red,
+                    },
+                  ]}
+                />
+              </View>
+
               <TouchableOpacity
                 style={styles.cell}
                 onPress={() => {
                   toggleModal('editProduct', true);
                   setProductDetail(item);
-                }}>
-                <EditIcon width={24} height={24} />
+                }}
+                disabled={!hasAccess(ACCESS.UPDATE_PRODUCT)}>
+                <EditIcon
+                  width={24}
+                  height={24}
+                  color={
+                    hasAccess(ACCESS.UPDATE_PRODUCT)
+                      ? COLORS.grey
+                      : COLORS.disabledGrey
+                  }
+                />
               </TouchableOpacity>
             </View>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>
-              <Text style={styles.emptyText}>No products found</Text>
+              <Text style={styles.emptyText}>
+                {hasAccess(ACCESS.VIEW_PRODUCTS)
+                  ? 'No products found'
+                  : 'No access granted.'}
+              </Text>
             </View>
           }
           onScrollEndDrag={handlePageChange}
@@ -145,7 +180,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   firstCell: {
-    flex: 3,
+    flex: 2,
   },
   textCenter: {
     textAlign: 'center',
@@ -160,5 +195,10 @@ const styles = StyleSheet.create({
   emptyText: {
     ...TYPOGRAPHY.subheading1,
     color: COLORS.black,
+  },
+  status: {
+    width: 14,
+    height: 14,
+    borderRadius: 14,
   },
 });

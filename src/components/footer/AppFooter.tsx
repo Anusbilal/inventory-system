@@ -16,6 +16,7 @@ type TProps = {
   buttonText?: string;
   icon?: React.ComponentType<IconProps>;
   containerStyle?: object;
+  isDisabled?: boolean;
 };
 
 const AppFooter = ({
@@ -27,6 +28,7 @@ const AppFooter = ({
   icon = PlusIcon,
   buttonText = 'Product',
   containerStyle,
+  isDisabled,
 }: TProps) => {
   const inset = useSafeAreaInsets();
 
@@ -44,7 +46,8 @@ const AppFooter = ({
             iconProps={{ width: 20, height: 20 }}
             onPress={onPressButton}
             text={buttonText}
-            buttonContainerStyle={styles.buttonContainerStyle}
+            buttonContainerStyle={[!isDisabled && styles.buttonContainerStyle]}
+            isDisabled={isDisabled}
           />
         </View>
       )}

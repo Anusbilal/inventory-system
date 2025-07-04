@@ -3,16 +3,12 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import AuthNavigator from './AuthNavigator';
 import AppNavigator from './AppNavigator';
-import { useQuery } from '@tanstack/react-query';
+
 import { LogoutModal, PageLoader } from '~/components';
-import { getLocalData } from '~/utils/storage';
+import useAppContainer from '~/hook/useAppContainer';
 
 export default function AppContainer() {
-  const { data: isAuthenticated } = useQuery({
-    queryKey: ['isAuthenticated'],
-    initialData: false,
-    queryFn: () => getLocalData('token'),
-  });
+  const { isAuthenticated } = useAppContainer();
 
   return (
     <SafeAreaProvider>

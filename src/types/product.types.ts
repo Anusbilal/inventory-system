@@ -13,15 +13,10 @@ export enum TProductStatus {
   INACTIVE = 'inactive',
 }
 
-export type TProductPagination = {
-  currentPage: number;
-  totalPages: number;
-  totalProducts: number;
-  pageSize: number;
-};
-
 export type TGetProductsResponse = {
-  message: string;
+  total_pages: number;
+  total_rows: number;
+  from: number;
+  to: number;
   products: TProduct[];
-  pagination: TProductPagination;
 };

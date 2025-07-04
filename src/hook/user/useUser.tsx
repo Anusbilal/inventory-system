@@ -13,8 +13,10 @@ import {
 import { TError } from '~/types/error.types';
 import { Alert } from 'react-native';
 import { ERROR_MESSAGES } from '~/constants/alertMessages';
-import { addUserSchema, updateUserSchema } from '~/validations/userValidation';
+import { addUserSchema, updateUserSchema } from '~/validations/user.schema';
 import { validateWithZod } from '~/utils/error-handling';
+import { useUserStore } from '~/stores/UserStore';
+import { ACCESS } from '~/constants/accessData';
 
 const useUser = () => {
   const [searchUsers, setSearchUsers] = useState('');
@@ -40,12 +42,21 @@ const useUser = () => {
   const toggleModal = (key: keyof typeof modals, value: boolean) => {
     setModals(prev => ({ ...prev, [key]: value }));
   };
+  const { user, setUser, hasAccess } = useUserStore(store => store);
 
   const handleChange = (name: string, value: string) => {
     setUserDetail(prev => ({
       ...prev,
       [name]: value,
     }));
+
+    setFieldErrors(prevErrors => {
+      if (!prevErrors) return null;
+      return {
+        ...prevErrors,
+        [name]: undefined,
+      };
+    });
   };
 
   const {
@@ -55,15 +66,12 @@ const useUser = () => {
   } = useQuery({
     queryKey: ['getUsers', pageNo, debouceSearch],
     queryFn: () => getUsers(String(pageNo), String(10), debouceSearch),
-    enabled: !!pageNo,
+    enabled: !!pageNo && hasAccess(ACCESS.VIEW_USERS),
     placeholderData: keepPreviousData,
   });
 
   const handlePageChange = () => {
-    if (
-      availableUsers?.pagination?.totalPages &&
-      pageNo < availableUsers?.pagination?.totalPages
-    ) {
+    if (availableUsers?.total_pages && pageNo < availableUsers?.total_pages) {
       setPageNo(prev => prev + 1);
     }
   };
@@ -75,6 +83,8 @@ const useUser = () => {
       role: '',
       password: '',
       email: '',
+      access: [],
+      _id: '',
     });
     setFieldErrors(null);
   };
@@ -89,10 +99,7 @@ const useUser = () => {
         toggleModal('userAccessModal', true);
       } else if (modals.editUser) {
         await validateWithZod(updateUserSchema, userDetail);
-        await updateUserMutation.mutateAsync(userDetail as TAccountUser);
-
-        handleResetFields();
-        toggleModal('editUser', false);
+        updateUserMutation.mutate(userDetail as TAccountUser);
       }
     } catch (validationErrors) {
       setFieldErrors(validationErrors as TAccountUser);
@@ -100,23 +107,22 @@ const useUser = () => {
   };
 
   const handlePermissions = (permissions: string[]) => {
-    if (modals?.addUser) {
-      createUserMutation.mutate({
-        ...userDetail,
-        access: permissions,
-      } as TAccountUser);
-
-      toggleModal('addUser', false);
+    if (permissions.length > 0) {
+      if (modals?.addUser) {
+        createUserMutation.mutate({
+          ...userDetail,
+          access: permissions,
+        } as TAccountUser);
+      } else {
+        updateUserMutation.mutate({
+          ...userDetail,
+          access: permissions,
+        } as TAccountUser);
+      }
+      toggleModal('userAccessModal', false);
     } else {
-      updateUserMutation.mutate({
-        ...userDetail,
-        access: permissions,
-      } as TAccountUser);
-
-      toggleModal('editUser', false);
+      Alert.alert('Failed', ERROR_MESSAGES.leastAccess);
     }
-    handleResetFields();
-    toggleModal('userAccessModal', false);
   };
 
   const handleRemoveUser = () => {
@@ -135,11 +141,17 @@ const useUser = () => {
     onSuccess: data => {
       if (data) {
         refetch();
-        Alert.alert('Success:', data.message || 'User created successfully');
+        Alert.alert('Success:', 'User created successfully');
+        toggleModal('addUser', false);
+
+        handleResetFields();
       }
     },
     onError: (error: TError) => {
-      if (error.response.data.error) {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
         Alert.alert('Failed:', error.response.data.error);
       } else {
         Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
@@ -152,13 +164,22 @@ const useUser = () => {
     mutationFn: updateUser,
     onMutate: startLoading,
     onSuccess: data => {
-      if (data) {
+      if (data?.user) {
         refetch();
-        Alert.alert('Success:', data.message || 'User updated successfully');
+
+        if (user?._id === data?.user?._id) setUser(data?.user);
+
+        toggleModal('editUser', false);
+
+        Alert.alert('Success:', 'User updated successfully');
+        handleResetFields();
       }
     },
     onError: (error: TError) => {
-      if (error.response.data.error) {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
         Alert.alert('Failed:', error.response.data.error);
       } else {
         Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
@@ -173,11 +194,14 @@ const useUser = () => {
     onSuccess: data => {
       if (data) {
         refetch();
-        Alert.alert('Success:', data.message || 'User deleted successfully');
+        Alert.alert('Success:', 'User deleted successfully');
       }
     },
     onError: (error: TError) => {
-      if (error.response.data.error) {
+      if (
+        error.response.data.error &&
+        typeof error.response.data.error === 'string'
+      ) {
         Alert.alert('Failed:', error.response.data.error);
       } else {
         Alert.alert('Operation Failed:', ERROR_MESSAGES?.operationFailed);
@@ -186,7 +210,12 @@ const useUser = () => {
     onSettled: stopLoading,
   });
 
-  if (isLoading) {
+  if (
+    isLoading ||
+    deleteUserMutation?.isPending ||
+    updateUserMutation?.isPending ||
+    createUserMutation?.isPending
+  ) {
     startPageLoading();
   } else {
     stopPageLoading();
@@ -207,6 +236,7 @@ const useUser = () => {
     availableUsers,
     handlePageChange,
     handleResetFields,
+    hasAccess,
   };
 };
 export default useUser;
