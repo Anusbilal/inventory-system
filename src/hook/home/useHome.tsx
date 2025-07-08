@@ -170,7 +170,7 @@ const useHome = () => {
           store: { _id: '' },
           quantity: '',
         });
-        Alert.alert('Success:', 'Inventory Added Successfully');
+        Alert.alert('Success:', data?.message);
       }
     },
     onError: (error: TError) => {

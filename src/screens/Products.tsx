@@ -127,7 +127,10 @@ const Products = () => {
         onClose={() => {
           toggleModal('addProduct', false);
           toggleModal('editProduct', false);
-          setProductDetail({ sku: '' });
+          setProductDetail({
+            status: TProductStatus.ACTIVE,
+            sku: '',
+          });
           setFieldErrors(null);
         }}
         title={modals?.addProduct ? 'Add Product' : 'Update Product'}

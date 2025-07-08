@@ -106,7 +106,10 @@ const useProduct = () => {
       if (data) {
         refetch();
         toggleModal('addProduct', false);
-        setProductDetail({ sku: '' });
+        setProductDetail({
+          status: TProductStatus.ACTIVE,
+          sku: '',
+        });
       }
     },
     onError: (error: TError) => {
@@ -129,7 +132,10 @@ const useProduct = () => {
         refetch();
         toggleModal('editProduct', false);
 
-        setProductDetail({ sku: '' });
+        setProductDetail({
+          status: TProductStatus.ACTIVE,
+          sku: '',
+        });
       }
     },
     onError: (error: TError) => {
