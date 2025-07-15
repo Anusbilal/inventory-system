@@ -3,19 +3,31 @@ import { DrawerNavigationProp } from '@react-navigation/drawer';
 import { useNavigation } from '@react-navigation/native';
 import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { COLORS, TYPOGRAPHY } from '~/constants';
-import { HumBurgerIcon } from '~/assets/svgs';
+import { ChevronLeft, HumBurgerIcon } from '~/assets/svgs';
 
 type NavigationProps = DrawerNavigationProp<Record<string, undefined>>;
 
 type TProps = {
   title?: string;
+  isBackButton?: boolean;
 };
 
-const AppHeader = ({ title }: TProps) => {
+const AppHeader = ({ title, isBackButton = true }: TProps) => {
   const navigation = useNavigation<NavigationProps>();
   return (
     <View style={styles.header}>
-      <Text style={styles.heading}>{title || 'Home'}</Text>
+      <View style={styles.container}>
+        {isBackButton && (
+          <TouchableOpacity
+            style={styles.icon}
+            onPress={() => navigation.goBack()}>
+            <ChevronLeft color={COLORS.black} width={24} height={24} />
+          </TouchableOpacity>
+        )}
+
+        <Text style={styles.heading}>{title || 'Home'}</Text>
+      </View>
+
       <TouchableOpacity
         activeOpacity={0.5}
         hitSlop={20}
@@ -40,5 +52,13 @@ const styles = StyleSheet.create({
   heading: {
     color: COLORS.black,
     ...TYPOGRAPHY.heading2,
+  },
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  icon: {
+    marginBottom: 4,
   },
 });

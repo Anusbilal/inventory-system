@@ -18,8 +18,13 @@ import {
 } from '~/validations/product.schema';
 import { useUserStore } from '~/stores/UserStore';
 import { ACCESS } from '~/constants/accessData';
+import { useNavigation } from '@react-navigation/native';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { TRootStackParamList } from '~/types/screen.types';
 
 const useProduct = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<TRootStackParamList>>();
   const [searchProducts, setSearchProducts] = useState('');
   const debouceSearch = useDebounce(searchProducts);
   const [productDetail, setProductDetail] = useState<Partial<TProduct>>({
@@ -175,6 +180,7 @@ const useProduct = () => {
     setFieldErrors,
     setProductDetail,
     hasAccess,
+    navigation,
   };
 };
 export default useProduct;

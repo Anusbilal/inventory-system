@@ -20,3 +20,13 @@ export const USER_HEAD: TableHeader[] = [
   { title: 'Role' },
   { title: 'Actions', style: { textAlign: 'center' } },
 ];
+
+export const STORE_CONTAINS_PRODUCTS_HEAD: TableHeader[] = [
+  { title: 'Product', style: { flex: 3 } },
+  { title: 'Qty', style: { textAlign: 'center' } },
+];
+
+export const PRODUCTS_IN_STORE_HEAD: TableHeader[] = [
+  { title: 'Store', style: { flex: 3 } },
+  { title: 'Items', style: { textAlign: 'center' } },
+];

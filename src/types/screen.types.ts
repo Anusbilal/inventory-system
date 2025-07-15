@@ -12,6 +12,12 @@ export type TRootStackParamList = {
   Stores: undefined;
   Users: undefined;
   SignIn: undefined;
+  ProductInStores: {
+    product_id: string;
+  };
+  StoreContainsProducts: {
+    store_id: string;
+  };
 };
 
 export type TRootDrawerParamList = {
@@ -29,3 +35,12 @@ export type TSignInProps = NativeStackScreenProps<
   TRootStackParamList,
   'SignIn'
 >;
+
+export type THomeNavigationType = {
+  Home: undefined;
+  Activities: undefined;
+  Products: undefined;
+  Stores: undefined;
+  Users: undefined;
+  SignIn: undefined;
+};

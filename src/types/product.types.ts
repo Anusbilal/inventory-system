@@ -1,3 +1,5 @@
+import { TStore } from './store.types';
+
 export type TProduct = {
   sku: string;
   status: TProductStatus;
@@ -6,6 +8,7 @@ export type TProduct = {
   createdAt: Date;
   updatedAt: Date;
   _id: string;
+  product_id: string;
 };
 
 export enum TProductStatus {
@@ -19,4 +22,9 @@ export type TGetProductsResponse = {
   from: number;
   to: number;
   products: TProduct[];
+};
+
+export type TGetStoresByProduct = {
+  product: TProduct;
+  stores: TStore[];
 };

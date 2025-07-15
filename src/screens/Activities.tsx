@@ -5,6 +5,7 @@ import {
   ActivityFilterModal,
   AppFooter,
   ContainerHeader,
+  SelectModal,
 } from '~/components';
 import { FilterIcon } from '~/assets/svgs';
 import { useActivity } from '~/hook';
@@ -12,6 +13,8 @@ import DatePicker from 'react-native-date-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, TYPOGRAPHY } from '~/constants';
 import { ACCESS } from '~/constants/accessData';
+import { TProduct } from '~/types/product.types';
+import { TStore } from '~/types/store.types';
 
 const Activities = () => {
   const {
@@ -24,6 +27,14 @@ const Activities = () => {
     handleApplyFilter,
     handleClearFilter,
     hasAccess,
+    setSearchProduct,
+    setSearchStore,
+    handleStorePageChange,
+    handleProductPageChange,
+    availableProducts,
+    availableStores,
+    searchProduct,
+    searchStore,
   } = useActivity();
   const inset = useSafeAreaInsets();
 
@@ -108,6 +119,63 @@ const Activities = () => {
         onCancel={() => toggleModal('endDate', false)}
       />
 
+      <SelectModal
+        visible={modals?.product}
+        onClose={() => {
+          toggleModal('product', false);
+          setSearchProduct('');
+        }}
+        title="Select Product"
+        handleSearchValue={(e: string) => setSearchProduct(e)}
+        searchValue={searchProduct}
+        handleSelect={item => {
+          setFilterDate(prev => ({
+            ...prev,
+            product_id: { _id: item?._id, sku: item?.name },
+          }));
+        }}
+        selected={(filterDate?.product_id as TProduct)?._id}
+        searchPlaceholder="Search product by sku"
+        data={
+          hasAccess(ACCESS.VIEW_PRODUCTS)
+            ? availableProducts?.map(item => ({
+                _id: item?._id,
+                name: item?.sku,
+                qty: String(item?.quantity),
+              }))
+            : undefined
+        }
+        handlePageChange={handleProductPageChange}
+      />
+
+      <SelectModal
+        visible={modals?.store}
+        onClose={() => {
+          toggleModal('store', false);
+          setSearchStore('');
+        }}
+        title="Select Store"
+        handleSearchValue={(e: string) => setSearchStore(e)}
+        searchValue={searchStore}
+        handleSelect={item => {
+          setFilterDate(prev => ({
+            ...prev,
+            store: { _id: item?._id, name: item?.name },
+          }));
+        }}
+        selected={(filterDate?.store as TStore)?._id}
+        searchPlaceholder="Search store by name"
+        data={
+          hasAccess(ACCESS.VIEW_STORES)
+            ? availableStores?.map(item => ({
+                _id: item?._id,
+                name: item?.name,
+              }))
+            : undefined
+        }
+        handlePageChange={handleStorePageChange}
+      />
+
       <ActivityFilterModal
         visible={modals?.filter}
         onClose={() => {
@@ -118,6 +186,8 @@ const Activities = () => {
         handleOpenEndDate={() => toggleModal('endDate', true)}
         handleOpenStartDate={() => toggleModal('startDate', true)}
         handleClearFilter={handleClearFilter}
+        handleOpenSelectProductModal={() => toggleModal('product', true)}
+        handleOpenSelectStoreModal={() => toggleModal('store', true)}
       />
     </ContainerHeader>
   );

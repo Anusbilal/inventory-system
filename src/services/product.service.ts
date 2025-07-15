@@ -1,5 +1,6 @@
 import {
   TGetProductsResponse,
+  TGetStoresByProduct,
   TProduct,
   TProductStatus,
 } from '~/types/product.types';
@@ -42,6 +43,18 @@ export const addProduct = async (productData: TProduct) => {
 export const updateProduct = async (productData: TProduct) => {
   try {
     const { data } = await axiosInstance.put(`/products`, productData);
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getStoresByProduct = async (
+  id: string,
+): Promise<TGetStoresByProduct> => {
+  try {
+    const { data } = await axiosInstance.get(`/products/${id}/stores`);
 
     return data;
   } catch (error) {

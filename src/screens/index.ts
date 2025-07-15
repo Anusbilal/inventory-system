@@ -5,3 +5,5 @@ export { default as Products } from './Products';
 export { default as Stores } from './Stores';
 export { default as Users } from './Users';
 export { default as Home } from './Home';
+export { default as ProductInStores } from './ProductInStores';
+export { default as StoreContainsProducts } from './StoreContainsProducts';

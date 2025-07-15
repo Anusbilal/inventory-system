@@ -1,7 +1,16 @@
 import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createDrawerNavigator } from '@react-navigation/drawer';
-import { Home, Activities, Products, Stores, Users, Account } from '../screens';
+import {
+  Home,
+  Activities,
+  Products,
+  Stores,
+  Users,
+  Account,
+  StoreContainsProducts,
+  ProductInStores,
+} from '../screens';
 import CustomDrawer from '~/components/drawers/CustomDrawer';
 import {
   TRootStackParamList,
@@ -19,6 +28,11 @@ const StackNavigator = () => (
     <Stack.Screen name="Products" component={Products} />
     <Stack.Screen name="Stores" component={Stores} />
     <Stack.Screen name="Users" component={Users} />
+    <Stack.Screen
+      name="StoreContainsProducts"
+      component={StoreContainsProducts}
+    />
+    <Stack.Screen name="ProductInStores" component={ProductInStores} />
   </Stack.Navigator>
 );
 

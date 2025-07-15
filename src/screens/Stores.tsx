@@ -29,6 +29,7 @@ const Stores = () => {
     setFieldErrors,
     setStoreDetail,
     hasAccess,
+    navigation,
   } = useStore();
 
   return (
@@ -53,7 +54,14 @@ const Stores = () => {
           }
           keyExtractor={item => item?._id!}
           renderItem={({ item, index }) => (
-            <View style={styles.row} key={index}>
+            <TouchableOpacity
+              style={styles.row}
+              key={index}
+              onPress={() =>
+                navigation.navigate('StoreContainsProducts', {
+                  store_id: item?._id,
+                })
+              }>
               <Text style={[styles.cell, styles.firstCell]}>
                 {item.name || 'N/A'}
               </Text>
@@ -63,7 +71,8 @@ const Stores = () => {
 
               <TouchableOpacity
                 style={styles.cell}
-                onPress={() => {
+                onPress={e => {
+                  e.stopPropagation();
                   toggleModal('editStore', true);
                   setStoreDetail(item);
                 }}
@@ -78,7 +87,7 @@ const Stores = () => {
                   }
                 />
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>

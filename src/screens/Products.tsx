@@ -35,6 +35,7 @@ const Products = () => {
     setFieldErrors,
     setProductDetail,
     hasAccess,
+    navigation,
   } = useProduct();
 
   return (
@@ -61,7 +62,14 @@ const Products = () => {
           }
           keyExtractor={item => item?._id!}
           renderItem={({ item, index }) => (
-            <View style={styles.row} key={index}>
+            <TouchableOpacity
+              style={styles.row}
+              key={index}
+              onPress={() =>
+                navigation.navigate('ProductInStores', {
+                  product_id: item?._id,
+                })
+              }>
               <Text style={[styles.cell, styles.firstCell]}>
                 {item.sku || 'N/A'}
               </Text>
@@ -100,7 +108,7 @@ const Products = () => {
                   }
                 />
               </TouchableOpacity>
-            </View>
+            </TouchableOpacity>
           )}
           ListEmptyComponent={
             <View style={styles.emptyState}>

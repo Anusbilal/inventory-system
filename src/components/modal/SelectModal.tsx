@@ -15,7 +15,7 @@ import Table from '../table/Table';
 import { SELECT_PRODUCT_HEAD } from '~/constants/tableData';
 import RadioButton from '../buttons/RadioButton';
 
-type Tdata = {
+export type Tdata = {
   name: string;
   _id: string;
 };

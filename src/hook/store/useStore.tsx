@@ -11,8 +11,13 @@ import { Alert } from 'react-native';
 import { ERROR_MESSAGES } from '~/constants/alertMessages';
 import { useUserStore } from '~/stores/UserStore';
 import { ACCESS } from '~/constants/accessData';
+import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { TRootStackParamList } from '~/types/screen.types';
+import { useNavigation } from '@react-navigation/native';
 
 const useStore = () => {
+  const navigation =
+    useNavigation<NativeStackNavigationProp<TRootStackParamList>>();
   const [searchStores, setSearchStores] = useState('');
   const debouceSearch = useDebounce(searchStores);
   const [storeDetail, setStoreDetail] = useState<Partial<TStore>>({
@@ -150,6 +155,7 @@ const useStore = () => {
     setFieldErrors,
     availableStores,
     hasAccess,
+    navigation,
   };
 };
 export default useStore;

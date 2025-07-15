@@ -10,7 +10,7 @@ import {
 import { PlusIcon } from '~/assets/svgs';
 import { useHome } from '~/hook';
 import { HOME_DATA, titleToKeyMap } from '~/constants/dummyData';
-import { TRootStackParamList } from '~/types/screen.types';
+import { THomeNavigationType } from '~/types/screen.types';
 import { TStore } from '~/types/store.types';
 import { TProduct } from '~/types/product.types';
 import { ACCESS } from '~/constants/accessData';
@@ -42,6 +42,7 @@ const Home = () => {
     <ContainerHeader
       header
       title="Home"
+      isBackButton={false}
       nonScrollableContainerStyle={styles.nonScrollableContainerStyle}>
       <View style={styles.grid}>
         {HOME_DATA.map((item, index) => (
@@ -50,7 +51,7 @@ const Home = () => {
             title={item?.title}
             key={index}
             onPress={() =>
-              navigation.navigate(item?.navigateTo as keyof TRootStackParamList)
+              navigation.navigate(item?.navigateTo as keyof THomeNavigationType)
             }
           />
         ))}

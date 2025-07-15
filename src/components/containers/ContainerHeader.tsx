@@ -20,6 +20,7 @@ type TProps = {
   footer?: React.ReactNode;
   title?: string;
   header?: boolean;
+  isBackButton?: boolean;
 };
 
 const ContainerHeader = ({
@@ -32,6 +33,7 @@ const ContainerHeader = ({
   footer,
   title,
   header = true,
+  isBackButton = true,
 }: TProps) => {
   return (
     <SafeAreaView
@@ -39,7 +41,7 @@ const ContainerHeader = ({
         styles.container,
         { backgroundColor: backgroundColor || COLORS.white },
       ]}>
-      {!header ? null : <AppHeader title={title} />}
+      {!header ? null : <AppHeader title={title} isBackButton={isBackButton} />}
 
       {scrollable ? (
         <ScrollView

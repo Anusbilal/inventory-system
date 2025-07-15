@@ -11,4 +11,5 @@ export { default as FilterIcon } from './FilterIcon.svg';
 export { default as EyeOffIcon } from './EyeOffIcon.svg';
 export { default as UserSheildIcon } from './UserSheildIcon.svg';
 export { default as RemoveUser } from './RemoveUser.svg';
+export { default as ChevronLeft } from './ChevronLeft.svg';
 export { default as CheckIcon } from './CheckIcon.svg';

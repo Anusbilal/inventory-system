@@ -1,9 +1,12 @@
+import { TProduct } from './product.types';
+
 export type TStore = {
   name: string;
   items_quantity: number;
   createdAt: Date;
   updatedAt: Date;
   _id: string;
+  store_id: string;
 };
 
 export type TGetStoresResponse = {
@@ -12,4 +15,9 @@ export type TGetStoresResponse = {
   from: number;
   to: number;
   stores: TStore[];
+};
+
+export type TGetProductsByStore = {
+  store: TStore;
+  products: TProduct[];
 };

@@ -1,4 +1,8 @@
-import { TGetStoresResponse, TStore } from '~/types/store.types';
+import {
+  TGetProductsByStore,
+  TGetStoresResponse,
+  TStore,
+} from '~/types/store.types';
 import { axiosInstance } from './axios.service';
 
 export const getStores = async (
@@ -37,6 +41,18 @@ export const updateStore = async (storeData: Partial<TStore>) => {
       name: storeData?.name,
       _id: storeData?._id,
     });
+
+    return data;
+  } catch (error) {
+    throw error;
+  }
+};
+
+export const getProductsByStore = async (
+  id: string,
+): Promise<TGetProductsByStore> => {
+  try {
+    const { data } = await axiosInstance.get(`/stores/${id}/products`);
 
     return data;
   } catch (error) {

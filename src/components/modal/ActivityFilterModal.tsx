@@ -14,6 +14,8 @@ type TProps = {
   handleOpenStartDate: () => void;
   handleOpenEndDate: () => void;
   handleClearFilter: () => void;
+  handleOpenSelectProductModal: () => void;
+  handleOpenSelectStoreModal: () => void;
 };
 
 const ActivityFilterModal = ({
@@ -24,6 +26,8 @@ const ActivityFilterModal = ({
   handleOpenEndDate,
   handleOpenStartDate,
   handleClearFilter,
+  handleOpenSelectProductModal,
+  handleOpenSelectStoreModal,
 }: TProps) => {
   return (
     <ModalContainer
@@ -45,6 +49,21 @@ const ActivityFilterModal = ({
         onPressRightIcon={handleOpenEndDate}
       />
 
+      <InputField
+        placeholder="Product"
+        value={activityFilterDetail?.product_id?.sku}
+        isRightIcon={ChevronDown}
+        editable={false}
+        onPressRightIcon={handleOpenSelectProductModal}
+      />
+      <InputField
+        placeholder="Store"
+        value={activityFilterDetail?.store?.name}
+        isRightIcon={ChevronDown}
+        editable={false}
+        onPressRightIcon={handleOpenSelectStoreModal}
+      />
+
       <Button text="Apply" onPress={handleApplyFilter} />
       <Button
         text="Clear"
@@ -57,6 +76,7 @@ const ActivityFilterModal = ({
 };
 
 export default ActivityFilterModal;
+
 const styles = StyleSheet.create({
   buttonContainerstyle: {
     backgroundColor: COLORS.grey100,

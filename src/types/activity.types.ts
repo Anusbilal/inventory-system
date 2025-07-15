@@ -1,9 +1,12 @@
 import { TManageInventory } from './manageInventory.types';
 import { TProduct } from './product.types';
+import { TStore } from './store.types';
 
 export type TActivityFilters = {
   startDate: Date;
   endDate: Date;
+  store: Partial<TStore>;
+  product_id: Partial<TProduct>;
 };
 
 export type TActivity = {
