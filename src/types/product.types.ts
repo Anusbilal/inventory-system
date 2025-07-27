@@ -21,6 +21,7 @@ export type TGetProductsResponse = {
   total_rows: number;
   from: number;
   to: number;
+  next_page: number;
   products: TProduct[];
 };
 

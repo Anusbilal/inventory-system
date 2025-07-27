@@ -9,3 +9,5 @@ export { default as useStoreContainsProducts } from './store/useStoreContainsPro
 export { default as useActivity } from './activity/useActivity';
 export { default as useUser } from './user/useUser';
 export { default as useMe } from './user/useMe';
+export { default as useManageInventory } from './manage-inventory/useManageInventory';
+export { default as useFetchProductsAndStores } from './manage-inventory/useFetchProductsAndStores';

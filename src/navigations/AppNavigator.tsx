@@ -10,6 +10,7 @@ import {
   Account,
   StoreContainsProducts,
   ProductInStores,
+  ManageInventory,
 } from '../screens';
 import CustomDrawer from '~/components/drawers/CustomDrawer';
 import {
@@ -28,6 +29,7 @@ const StackNavigator = () => (
     <Stack.Screen name="Products" component={Products} />
     <Stack.Screen name="Stores" component={Stores} />
     <Stack.Screen name="Users" component={Users} />
+    <Stack.Screen name="ManageInventory" component={ManageInventory} />
     <Stack.Screen
       name="StoreContainsProducts"
       component={StoreContainsProducts}

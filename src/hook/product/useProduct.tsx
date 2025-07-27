@@ -1,4 +1,8 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+} from '@tanstack/react-query';
 import { useState } from 'react';
 import { TProduct, TProductStatus } from '~/types/product.types';
 import { useDebounce } from '../useDebounce';
@@ -39,7 +43,6 @@ const useProduct = () => {
   });
   const { startLoading, startPageLoading, stopLoading, stopPageLoading } =
     useLoading();
-  const [pageNo, setPageNo] = useState(1);
   const { user, hasAccess } = useUserStore(store => store);
 
   const toggleModal = (key: keyof typeof modals, value: boolean) => {
@@ -65,21 +68,18 @@ const useProduct = () => {
     data: availableProducts,
     isLoading,
     refetch,
-  } = useQuery({
-    queryKey: ['getProducts', pageNo, debouceSearch],
-    queryFn: () => getProducts(String(pageNo), String(10), debouceSearch),
-    enabled: !!pageNo && hasAccess(ACCESS.VIEW_PRODUCTS),
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ['getProducts', debouceSearch],
+    queryFn: ({ pageParam = 1 }) =>
+      getProducts(String(pageParam), String(10), debouceSearch),
+    enabled: hasAccess(ACCESS.VIEW_PRODUCTS),
+    initialPageParam: 1,
+    getNextPageParam: lastPage => lastPage?.next_page ?? undefined,
     placeholderData: keepPreviousData,
   });
-
-  const handlePageChange = () => {
-    if (
-      availableProducts?.total_pages &&
-      pageNo < availableProducts?.total_pages
-    ) {
-      setPageNo(prev => prev + 1);
-    }
-  };
 
   const handleProduct = async () => {
     try {
@@ -159,7 +159,8 @@ const useProduct = () => {
   if (
     isLoading ||
     createProductMutation.isPending ||
-    updateProductMutation?.isPending
+    updateProductMutation?.isPending ||
+    isFetchingNextPage
   ) {
     startPageLoading();
   } else {
@@ -175,8 +176,9 @@ const useProduct = () => {
     fieldErrors,
     handleChange,
     handleProduct,
-    handlePageChange,
-    availableProducts,
+    fetchNextPage,
+    hasNextPage,
+    availableProducts: availableProducts?.pages.flatMap(page => page.products),
     setFieldErrors,
     setProductDetail,
     hasAccess,

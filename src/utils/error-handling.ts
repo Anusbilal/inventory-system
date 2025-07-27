@@ -1,5 +1,5 @@
-import Zod, {Schema, ZodSchema} from 'zod';
-import {TFieldErrors} from '~/types/error.types';
+import Zod, { Schema, ZodError, ZodSchema } from 'zod';
+import { TFieldErrors } from '~/types/error.types';
 
 export const validateWithZod = async (schema: Schema, data: unknown) => {
   try {
@@ -62,6 +62,44 @@ export const validateFormDataWithZod = async (
       throw formattedErrors;
     }
 
+    throw error;
+  }
+};
+
+export const validateManageInventoryWithZod = async (
+  schema: Schema,
+  data: unknown,
+) => {
+  try {
+    if (!schema) return;
+    const validatedData = await schema.parse(data);
+    return validatedData;
+  } catch (error) {
+    if (error instanceof ZodError) {
+      const formattedErrors: any = {};
+      error.errors.forEach(err => {
+        const path = err.path;
+
+        if (path[0] === 'products' && typeof path[1] === 'number') {
+          const productIndex = path[1];
+          const field = path[2];
+
+          if (!formattedErrors.products) {
+            formattedErrors.products = [];
+          }
+
+          if (!formattedErrors.products[productIndex]) {
+            formattedErrors.products[productIndex] = {};
+          }
+
+          formattedErrors.products[productIndex][field] = err.message;
+        } else {
+          formattedErrors[path[0]] = err.message;
+        }
+      });
+
+      throw formattedErrors;
+    }
     throw error;
   }
 };

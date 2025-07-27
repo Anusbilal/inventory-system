@@ -13,3 +13,4 @@ export { default as UserSheildIcon } from './UserSheildIcon.svg';
 export { default as RemoveUser } from './RemoveUser.svg';
 export { default as ChevronLeft } from './ChevronLeft.svg';
 export { default as CheckIcon } from './CheckIcon.svg';
+export { default as TrashIcon } from './TrashIcon.svg';

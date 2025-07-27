@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import React from 'react';
 import { COLORS } from '~/constants';
 import InputField from '../inputs/InputField';
@@ -15,7 +15,7 @@ type TProps = {
   isbutton?: boolean;
   buttonText?: string;
   icon?: React.ComponentType<IconProps>;
-  containerStyle?: object;
+  containerStyle?: StyleProp<ViewStyle>;
   isDisabled?: boolean;
 };
 

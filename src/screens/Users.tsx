@@ -34,7 +34,8 @@ const Users = () => {
     handlePermissions,
     handleRemoveUser,
     availableUsers,
-    handlePageChange,
+    fetchNextPage,
+    hasNextPage,
     handleResetFields,
     hasAccess,
   } = useUser();
@@ -56,9 +57,7 @@ const Users = () => {
       }>
       <Table headers={USER_HEAD}>
         <FlatList
-          data={
-            hasAccess(ACCESS.VIEW_USERS) ? availableUsers?.users : undefined
-          }
+          data={hasAccess(ACCESS.VIEW_USERS) ? availableUsers : undefined}
           keyExtractor={item => item?._id}
           renderItem={({ item, index }) => (
             <View style={styles.row} key={index}>
@@ -115,7 +114,10 @@ const Users = () => {
               </Text>
             </View>
           }
-          onScrollEndDrag={handlePageChange}
+          onEndReached={() => {
+            if (hasNextPage) fetchNextPage();
+          }}
+          onEndReachedThreshold={0.2}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainerStyle}
         />

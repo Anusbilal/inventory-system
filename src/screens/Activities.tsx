@@ -8,7 +8,7 @@ import {
   SelectModal,
 } from '~/components';
 import { FilterIcon } from '~/assets/svgs';
-import { useActivity } from '~/hook';
+import { useActivity, useFetchProductsAndStores } from '~/hook';
 import DatePicker from 'react-native-date-picker';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, TYPOGRAPHY } from '~/constants';
@@ -23,19 +23,26 @@ const Activities = () => {
     filterDate,
     setFilterDate,
     availableActivities,
-    handlePageChange,
     handleApplyFilter,
     handleClearFilter,
     hasAccess,
+    fetchNextPage,
+    hasNextPage,
+  } = useActivity();
+
+  const {
+    searchProduct,
     setSearchProduct,
+    searchStore,
     setSearchStore,
-    handleStorePageChange,
-    handleProductPageChange,
+    fetchStoresNextPage,
+    hasStoreNextPage,
+    fetchProductsNextPage,
+    hasProductNextPage,
     availableProducts,
     availableStores,
-    searchProduct,
-    searchStore,
-  } = useActivity();
+  } = useFetchProductsAndStores(!!modals?.product, !!modals?.store);
+
   const inset = useSafeAreaInsets();
 
   return (
@@ -57,8 +64,8 @@ const Activities = () => {
       <FlatList
         data={
           hasAccess(ACCESS.VIEW_ACTIVITIES)
-            ? availableActivities?.activities
-            : undefined
+            ? availableActivities?.pages.flatMap(page => page.activities)
+            : []
         }
         keyExtractor={(item, index) => item?.date_time + index}
         renderItem={({ item, index }) => <ActivityCard {...item} key={index} />}
@@ -71,7 +78,10 @@ const Activities = () => {
             </Text>
           </View>
         }
-        onScrollEndDrag={handlePageChange}
+        onEndReached={() => {
+          if (hasNextPage) fetchNextPage();
+        }}
+        onEndReachedThreshold={0.2}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.contentContainerStyle}
       />
@@ -141,11 +151,12 @@ const Activities = () => {
             ? availableProducts?.map(item => ({
                 _id: item?._id,
                 name: item?.sku,
-                qty: String(item?.quantity),
               }))
             : undefined
         }
-        handlePageChange={handleProductPageChange}
+        handlePageChange={() => {
+          if (hasProductNextPage) fetchProductsNextPage();
+        }}
       />
 
       <SelectModal
@@ -173,7 +184,9 @@ const Activities = () => {
               }))
             : undefined
         }
-        handlePageChange={handleStorePageChange}
+        handlePageChange={() => {
+          if (hasStoreNextPage) fetchStoresNextPage();
+        }}
       />
 
       <ActivityFilterModal

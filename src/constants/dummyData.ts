@@ -14,6 +14,10 @@ export const HOME_DATA = [
     navigateTo: 'Home',
   },
   {
+    title: 'Cost',
+    navigateTo: 'Home',
+  },
+  {
     title: 'Activities',
     navigateTo: 'Activities',
   },
@@ -29,4 +33,5 @@ export const titleToKeyMap: Record<string, keyof TAnalytics> = {
   Items: 'items',
   Activities: 'activities',
   Users: 'users',
+  Cost: 'total_cost',
 };

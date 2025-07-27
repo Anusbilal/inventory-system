@@ -2,7 +2,11 @@ import { useState } from 'react';
 
 import { TAccountUser } from '~/types/user.types';
 import useLoading from '../useLoading';
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+} from '@tanstack/react-query';
 import { useDebounce } from '../useDebounce';
 import {
   addUser,
@@ -37,7 +41,6 @@ const useUser = () => {
   });
   const { startLoading, startPageLoading, stopLoading, stopPageLoading } =
     useLoading();
-  const [pageNo, setPageNo] = useState(1);
 
   const toggleModal = (key: keyof typeof modals, value: boolean) => {
     setModals(prev => ({ ...prev, [key]: value }));
@@ -63,18 +66,18 @@ const useUser = () => {
     data: availableUsers,
     isLoading,
     refetch,
-  } = useQuery({
-    queryKey: ['getUsers', pageNo, debouceSearch],
-    queryFn: () => getUsers(String(pageNo), String(10), debouceSearch),
-    enabled: !!pageNo && hasAccess(ACCESS.VIEW_USERS),
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ['getUsers', debouceSearch],
+    queryFn: ({ pageParam = 1 }) =>
+      getUsers(String(pageParam), String(10), debouceSearch),
+    enabled: hasAccess(ACCESS.VIEW_USERS),
+    initialPageParam: 1,
+    getNextPageParam: lastPage => lastPage?.next_page ?? undefined,
     placeholderData: keepPreviousData,
   });
-
-  const handlePageChange = () => {
-    if (availableUsers?.total_pages && pageNo < availableUsers?.total_pages) {
-      setPageNo(prev => prev + 1);
-    }
-  };
 
   const handleResetFields = () => {
     setUserDetail({
@@ -214,7 +217,8 @@ const useUser = () => {
     isLoading ||
     deleteUserMutation?.isPending ||
     updateUserMutation?.isPending ||
-    createUserMutation?.isPending
+    createUserMutation?.isPending ||
+    isFetchingNextPage
   ) {
     startPageLoading();
   } else {
@@ -233,8 +237,9 @@ const useUser = () => {
     setUserDetail,
     handlePermissions,
     handleRemoveUser,
-    availableUsers,
-    handlePageChange,
+    availableUsers: availableUsers?.pages.flatMap(page => page.users),
+    fetchNextPage,
+    hasNextPage,
     handleResetFields,
     hasAccess,
   };

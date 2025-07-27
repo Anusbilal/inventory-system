@@ -27,6 +27,7 @@ type TProps = {
   keyboardType?: KeyboardTypeOptions;
   height?: number;
   containerStyle?: StyleProp<ViewStyle>;
+  parentContainerStyle?: StyleProp<ViewStyle>;
   isRightIcon?: React.ComponentType<IconProps>;
 };
 
@@ -45,11 +46,12 @@ const InputField = ({
   height = 36,
   isRightIcon: RightIcon,
   onPressRightIcon,
+  parentContainerStyle,
 }: TProps) => {
   const [isPasswordVisible, setIsPasswordVisible] = useState(!isPassword);
 
   return (
-    <View>
+    <View style={[parentContainerStyle]}>
       {label && <Text style={styles.label}>{label}</Text>}
 
       <View

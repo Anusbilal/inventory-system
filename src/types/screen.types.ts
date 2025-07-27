@@ -18,6 +18,7 @@ export type TRootStackParamList = {
   StoreContainsProducts: {
     store_id: string;
   };
+  ManageInventory: undefined;
 };
 
 export type TRootDrawerParamList = {

@@ -7,3 +7,4 @@ export { default as Users } from './Users';
 export { default as Home } from './Home';
 export { default as ProductInStores } from './ProductInStores';
 export { default as StoreContainsProducts } from './StoreContainsProducts';
+export { default as ManageInventory } from './ManageInventory';

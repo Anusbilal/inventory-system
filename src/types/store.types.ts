@@ -15,6 +15,7 @@ export type TGetStoresResponse = {
   from: number;
   to: number;
   stores: TStore[];
+  next_page: number;
 };
 
 export type TGetProductsByStore = {

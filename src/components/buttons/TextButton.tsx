@@ -8,7 +8,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
-import { COLORS, FONTS } from '~/constants';
+import { COLORS, TYPOGRAPHY } from '~/constants';
 
 type TProps = {
   text?: string;
@@ -56,18 +56,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 10,
   },
   clickable: {
-    fontSize: 12,
-    fontFamily: FONTS.medium,
-    fontWeight: '500',
+    ...TYPOGRAPHY.heading1,
     color: COLORS.blue,
-    marginLeft: 6,
   },
   text: {
-    fontSize: 12,
-    fontFamily: FONTS.medium,
-    fontWeight: '500',
+    ...TYPOGRAPHY.heading1,
   },
 });

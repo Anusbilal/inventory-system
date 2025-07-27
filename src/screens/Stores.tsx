@@ -24,7 +24,8 @@ const Stores = () => {
     fieldErrors,
     handleChange,
     handleStore,
-    handlePageChange,
+    fetchNextPage,
+    hasNextPage,
     availableStores,
     setFieldErrors,
     setStoreDetail,
@@ -49,9 +50,7 @@ const Stores = () => {
       }>
       <Table headers={STORES_HEAD}>
         <FlatList
-          data={
-            hasAccess(ACCESS.VIEW_STORES) ? availableStores?.stores : undefined
-          }
+          data={hasAccess(ACCESS.VIEW_STORES) ? availableStores : undefined}
           keyExtractor={item => item?._id!}
           renderItem={({ item, index }) => (
             <TouchableOpacity
@@ -98,7 +97,10 @@ const Stores = () => {
               </Text>
             </View>
           }
-          onScrollEndDrag={handlePageChange}
+          onEndReached={() => {
+            if (hasNextPage) fetchNextPage();
+          }}
+          onEndReachedThreshold={0.2}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={styles.contentContainerStyle}
         />

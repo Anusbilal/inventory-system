@@ -12,4 +12,5 @@ export default {
   disabledBlue: 'rgba(11, 58, 125, 0.6)',
   disabledGrey: 'rgba(124, 124, 124, 0.4)',
   disabledRed: 'rgba(224, 17, 17, 0.4)',
+  red10: 'rgba(224, 17, 17, 0.1)',
 };

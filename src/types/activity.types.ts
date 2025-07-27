@@ -27,5 +27,6 @@ export type TGetActivitiesResponse = {
   total_rows: number;
   from: number;
   to: number;
+  next_page: number;
   activities: TGetActivities[];
 };

@@ -16,4 +16,5 @@ export type TGetUsersResponse = {
   from: number;
   to: number;
   users: TAccountUser[];
+  next_page: number;
 };

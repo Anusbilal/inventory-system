@@ -85,7 +85,8 @@ const SelectModal = ({
                   <Text style={styles.emptyText}>No results found</Text>
                 </View>
               }
-              onScrollEndDrag={handlePageChange}
+              onEndReached={handlePageChange}
+              onEndReachedThreshold={0.2}
               showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.contentContainerStyle}
             />

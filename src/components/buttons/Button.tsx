@@ -41,7 +41,7 @@ const Button = ({
     <TouchableOpacity
       style={[
         styles.btn,
-        { backgroundColor: isDisabled ? COLORS.black : COLORS.blue },
+        { backgroundColor: isDisabled ? COLORS.disabledBlue : COLORS.blue },
         buttonContainerstyle,
       ]}
       activeOpacity={activeOpacity || 0.5}

@@ -31,7 +31,12 @@ export default function CustomDrawer({
         </TouchableOpacity>
 
         <View style={styles.bottomContainer}>
-          <TouchableOpacity style={styles.drawerItem}>
+          <TouchableOpacity
+            style={styles.drawerItem}
+            onPress={() => {
+              navigation.closeDrawer();
+              navigation.navigate('Account');
+            }}>
             <Text style={styles.drawerItemText}>Account</Text>
           </TouchableOpacity>
 

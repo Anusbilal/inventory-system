@@ -1,4 +1,8 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+} from '@tanstack/react-query';
 import { useState } from 'react';
 import { TStore } from '~/types/store.types';
 import { useDebounce } from '../useDebounce';
@@ -30,7 +34,6 @@ const useStore = () => {
   });
   const { startLoading, startPageLoading, stopLoading, stopPageLoading } =
     useLoading();
-  const [pageNo, setPageNo] = useState(1);
   const { hasAccess } = useUserStore(store => store);
 
   const toggleModal = (key: keyof typeof modals, value: boolean) => {
@@ -56,18 +59,18 @@ const useStore = () => {
     data: availableStores,
     isLoading,
     refetch,
-  } = useQuery({
-    queryKey: ['getStores', pageNo, debouceSearch],
-    queryFn: () => getStores(String(pageNo), String(10), debouceSearch),
-    enabled: !!pageNo && hasAccess(ACCESS.VIEW_STORES),
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteQuery({
+    queryKey: ['getStores', debouceSearch],
+    queryFn: ({ pageParam = 1 }) =>
+      getStores(String(pageParam), String(10), debouceSearch),
+    enabled: hasAccess(ACCESS.VIEW_STORES),
+    initialPageParam: 1,
+    getNextPageParam: lastPage => lastPage?.next_page ?? undefined,
     placeholderData: keepPreviousData,
   });
-
-  const handlePageChange = () => {
-    if (availableStores?.total_pages && pageNo < availableStores?.total_pages) {
-      setPageNo(prev => prev + 1);
-    }
-  };
 
   const handleStore = async () => {
     try {
@@ -134,7 +137,8 @@ const useStore = () => {
   if (
     isLoading ||
     createStoreMutation.isPending ||
-    updateStoreMutation?.isPending
+    updateStoreMutation?.isPending ||
+    isFetchingNextPage
   ) {
     startPageLoading();
   } else {
@@ -150,10 +154,11 @@ const useStore = () => {
     fieldErrors,
     handleChange,
     handleStore,
-    handlePageChange,
+    fetchNextPage,
+    hasNextPage,
     setStoreDetail,
     setFieldErrors,
-    availableStores,
+    availableStores: availableStores?.pages.flatMap(page => page.stores),
     hasAccess,
     navigation,
   };

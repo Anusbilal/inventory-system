@@ -4,4 +4,5 @@ export type TAnalytics = {
   items: number;
   activities: number;
   users: number;
+  total_cost: number;
 };
