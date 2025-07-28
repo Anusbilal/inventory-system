@@ -9,25 +9,21 @@ export const getActivities = async (
   from?: Date,
   to?: Date,
 ): Promise<TGetActivitiesResponse> => {
-  try {
-    let url = `/activities?page=${page}&size=${size}`;
+  let url = `/activities?page=${page}&size=${size}`;
 
-    if (from && to) {
-      url += `&from=${from}&to=${to}`;
-    }
-
-    if (store) {
-      url += `&store=${store}`;
-    }
-
-    if (product_id) {
-      url += `&product_id=${product_id}`;
-    }
-
-    const { data } = await axiosInstance.get(url);
-
-    return data;
-  } catch (error) {
-    throw error;
+  if (from && to) {
+    url += `&from=${from}&to=${to}`;
   }
+
+  if (store) {
+    url += `&store=${store}`;
+  }
+
+  if (product_id) {
+    url += `&product_id=${product_id}`;
+  }
+
+  const { data } = await axiosInstance.get(url);
+
+  return data;
 };

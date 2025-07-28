@@ -7,69 +7,45 @@ export const getUsers = async (
   size: string,
   q?: string,
 ): Promise<TGetUsersResponse> => {
-  try {
-    let url = `/users?page=${page}&size=${size}`;
+  let url = `/users?page=${page}&size=${size}`;
 
-    if (q) {
-      url += `&q=${q}`;
-    }
-
-    const { data } = await axiosInstance.get(url);
-
-    return data;
-  } catch (error) {
-    throw error;
+  if (q) {
+    url += `&q=${q}`;
   }
+
+  const { data } = await axiosInstance.get(url);
+
+  return data;
 };
 
 export const addUser = async (userData: TAccountUser) => {
-  try {
-    const { data } = await axiosInstance.post('/users', userData);
+  const { data } = await axiosInstance.post('/users', userData);
 
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  return data;
 };
 
 export const updateUser = async (userData: TAccountUser) => {
-  try {
-    const { data } = await axiosInstance.put(`/users`, userData);
+  const { data } = await axiosInstance.put(`/users`, userData);
 
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  return data;
 };
 
 export const deleteUser = async (id: string) => {
-  try {
-    const { data } = await axiosInstance.delete(`/users/${id}`);
+  const { data } = await axiosInstance.delete(`/users/${id}`);
 
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  return data;
 };
 
 export const getUserById = async (id: string) => {
-  try {
-    const { data } = await axiosInstance.get(`/users/${id}`);
+  const { data } = await axiosInstance.get(`/users/${id}`);
 
-    return data;
-  } catch (error) {
-    throw error;
-  }
+  return data;
 };
 
 export const getCurrentUser = async () => {
-  try {
-    const userData = await getTokenData();
+  const userData = await getTokenData();
 
-    const { data } = await axiosInstance.get(`/users/${userData?.user?._id}`);
+  const { data } = await axiosInstance.get(`/users/${userData?.user?._id}`);
 
-    return data?.user as TAccountUser;
-  } catch (error) {
-    throw error;
-  }
+  return data?.user as TAccountUser;
 };

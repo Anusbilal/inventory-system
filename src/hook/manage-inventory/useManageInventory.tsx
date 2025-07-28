@@ -20,13 +20,6 @@ const useManageInventory = () => {
   const [manageInventoryDetail, setManageInventoryDetail] = useState<
     Partial<TManageInventory>
   >({
-    products: [
-      {
-        product_id: { _id: '' },
-        quantity: '',
-        unique_id: Date.now().toString() + Math.random().toString(36),
-      },
-    ],
     store: { _id: '' },
   });
   const [fieldErrors, setFieldErrors] = useState<TManageInventory | null>(null);
@@ -138,17 +131,35 @@ const useManageInventory = () => {
   });
 
   const handleSelectMultipleProducts = (items: Tdata[]) => {
-    setManageInventoryDetail(prev => ({
-      ...prev,
-      products: [
-        ...(prev.products || []),
-        ...items?.map(item => ({
-          product_id: { _id: item?._id, sku: item?.name },
-          quantity: '',
-          unique_id: Date.now().toString() + Math.random().toString(36),
-        })),
-      ],
-    }));
+    const existingProductIds = new Set(
+      manageInventoryDetail.products?.map(p => p.product_id._id),
+    );
+
+    const duplicates = items.filter(item => existingProductIds.has(item._id));
+
+    const newProducts = items
+      .filter(item => !existingProductIds.has(item._id))
+      .map(item => ({
+        product_id: { _id: item._id, sku: item.name },
+        quantity: '',
+        unique_id: Date.now().toString() + Math.random().toString(36),
+      }));
+
+    if (duplicates.length === items?.length) {
+      Alert.alert(
+        'Duplicate Products',
+        `The following products are already added: ${duplicates
+          .map(item => item.name)
+          .join(', ')}.`,
+      );
+    }
+
+    if (newProducts.length > 0) {
+      setManageInventoryDetail(prev => ({
+        ...prev,
+        products: [...(prev.products || []), ...newProducts],
+      }));
+    }
   };
 
   const handleDeleteProduct = (index: number) => {
@@ -159,7 +170,27 @@ const useManageInventory = () => {
   };
 
   const handleSelectSingleProduct = (item: Tdata) => {
-    if (selectingProductIndex === null) return;
+    if (
+      selectingProductIndex === null ||
+      selectingProductIndex < 0 ||
+      selectingProductIndex >= (manageInventoryDetail.products?.length || 0)
+    ) {
+      return;
+    }
+
+    const existingProductIds = new Set(
+      manageInventoryDetail.products?.map(p => p.product_id._id),
+    );
+
+    const duplicate = existingProductIds.has(item._id);
+
+    if (duplicate) {
+      Alert.alert(
+        'Duplicate Product',
+        `The following product is already added: ${item?.name}.`,
+      );
+      return;
+    }
 
     setManageInventoryDetail(prev => {
       const updatedProducts = [...(prev?.products || [])];
