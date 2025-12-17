@@ -1,10 +1,11 @@
 import axios from 'axios';
 import { getLocalData } from '~/utils/storage';
 
-//https://wideinventory.netlify.app/api
+//https://wideinventory.netlify.app/api // previous deploy url
+//https://wide-inventory.netlify.app/api // new deploy url
 //http://192.168.100.7:4000/api
 export const axiosInstance = axios.create({
-  baseURL: 'https://wideinventory.netlify.app/api',
+  baseURL: 'https://wide-inventory.netlify.app/api',
   headers: {
     'Content-Type': 'application/json',
   },
